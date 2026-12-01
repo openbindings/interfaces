@@ -6,7 +6,7 @@ The source's kind supplies the meaning, whether written down or defined only
 in code. An artifact or protocol authority applies only to the extent that
 meaning incorporates it. Where a written definition leaves a case open, an
 invoker may complete it locally, but must not present that completion as shared
-portable meaning. This contract supplies no new core field for such behavior.
+portable meaning. This contract supplies no new OpenBindings field for such behavior.
 
 ## Adoption and kind support
 
@@ -27,7 +27,7 @@ A binding names a `source`; the source's `kind` gives the source's data and the 
 
 ## What the invoker reads
 
-The invoker reads the binding's data, the data of the source the binding names, and whatever those refer to, as the source's kind defines, and it reads nothing else on the kind's behalf. In particular, it does not read the operation declaration: adaptation that needs an operation's schemas is expressed in binding data, which may refer to them. Data preserves absence versus JSON null. The binding's and the source's other core fields keep their core meanings; x- members are extensions.
+The invoker reads the binding's data, the data of the source the binding names, and whatever those refer to, as the source's kind defines, and it reads nothing else on the kind's behalf. In particular, it does not read the operation declaration: adaptation that needs an operation's schemas is expressed in binding data, which may refer to them. Data preserves absence versus JSON null. Other binding and source fields keep the meanings OpenBindings defines for them. Members prefixed with x- are extensions.
 
 The `interface` member is the document itself, carried inline, never a pointer into a store or registry. Because it is a value, the caller may send a smaller document as long as it preserves the binding's meaning. This interface prescribes no slicing algorithm.
 

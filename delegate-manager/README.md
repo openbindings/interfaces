@@ -1,6 +1,6 @@
 # Delegate Manager
 
-Pre-launch working draft, version `0.1.0`, targeting OpenBindings Core `0.2.0`.
+Pre-launch working draft, version `0.1.0`, targeting OpenBindings `0.2.0`.
 The unbound interface is [0.1.json](0.1.json). This replaces the earlier public
 pre-launch location-based draft; it is a breaking design change, not evidence
 that existing implementations already conform.
@@ -27,9 +27,9 @@ operation dependency. An application may implement this interface and consume
 additional operations in its own OBI. The same machinery can manage storage
 delegates in one application and pullers or invokers in another.
 
-This is a non-normative, opt-in interface above OpenBindings Core, not an
-addition to Core. There is no universal role vocabulary, mandatory transport,
-database, local environment, account model, or secret store.
+This is an opt-in interface outside the OpenBindings specification. There is no
+universal role vocabulary, mandatory transport, database, local environment,
+account model, or secret store.
 
 ## Five operations
 
@@ -53,7 +53,7 @@ Both expected and supplied interfaces are actual OBI objects. The shared
 `OpenBindingsInterface` schema is identical to the existing invocation
 interfaces' carrier. It is deliberately an open object: semantic conformance
 to the OBI specification is an additional check, not a locally maintained copy
-of the entire Core meta-schema.
+of the entire OpenBindings meta-schema.
 
 There is no `location`, `contract`, URL resolver, fetch policy, remote refresh,
 or interface-name lookup on this management surface. A caller can fetch an OBI,
@@ -90,7 +90,7 @@ and have dependencies. Here the expected interface describes capabilities a
 delegate must provide; adding dependencies would instead describe consumption
 by the component represented in that OBI. The consuming application's own OBI
 may declare its actual dependencies separately. The role relationship belongs
-to this management interface, not to invented Core fields.
+to this management interface, not to new OpenBindings fields.
 
 ### Alternatives and matching
 
@@ -137,7 +137,7 @@ whole-interface admission check. For example, expected key
 that exact alias. Matching an unrelated display name or merely finding similar
 schemas does not establish correspondence.
 
-The directions follow [Core §5.1, Contract directions](https://github.com/openbindings/spec/blob/main/openbindings.md#51-operations):
+The directions follow [OpenBindings §5.1, Contract directions](https://github.com/openbindings/spec/blob/main/openbindings.md#51-operations):
 
 - **Inputs:** the provider must accommodate the inputs allowed by the expected
   operation; it cannot require a narrower input set.
@@ -147,7 +147,7 @@ The directions follow [Core §5.1, Contract directions](https://github.com/openb
 The [Schema Comparison Profile's question and directions](../schema-comparison/README.md#the-question-the-profile-answers)
 use this same target/candidate terminology. That profile is one separately
 specified comparison procedure, not a required dependency of this manager or
-a new Core rule. Its [schema-state rules](../schema-comparison/README.md#schema-forms-and-the-unspecified-rule)
+a new OpenBindings rule. Its [schema-state rules](../schema-comparison/README.md#schema-forms-and-the-unspecified-rule)
 also distinguish omitted schemas from present unconstrained schemas. Do not
 silently turn an omitted schema into `{}` or treat a skipped comparison as
 proof of a claim the application requires. Each implementation remains

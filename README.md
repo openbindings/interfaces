@@ -4,7 +4,7 @@ The **shared, unbound interfaces** published by the OpenBindings project: reusab
 
 This repository is **not the specification**. The normative specification and its JSON Schema live in [openbindings/spec](https://github.com/openbindings/spec); the interfaces here are ordinary OpenBindings *documents* authored to that specification. They are:
 
-- **Non-normative** — not required by the core spec. A tool conforms to OpenBindings without supporting any of them.
+- **Non-normative** — not required by the OpenBindings specification. A tool conforms to OpenBindings without supporting any of them.
 - **Shared contracts** — published so independent implementations can recognize the same capability by a common name.
 - **Unbound** — they define operation contracts (operation shapes), not bindings, so they aren't invoked directly. Each is a **compatibility target**: a service corresponds to one by carrying the contract's operation names on its own, independently bound interface, and a tool checks the two for compatibility. One interface can correspond to several contracts at once.
 
@@ -50,9 +50,9 @@ This repository has no git tags and no CHANGELOG, by design: the append-only ver
 
 > **Pre-launch status:** the project has not yet cut its first release, so the current version files are still working drafts and may be amended in place. The append-only rule (and its CI enforcement) arms at launch.
 
-## Core 0.2 alignment
+## OpenBindings 0.2 alignment
 
-These drafts target the `release/0.2` core document model. A document names
+These drafts target the OpenBindings document model on `release/0.2`. A document names
 its sources: each `sources` entry carries an exact `kind` and optional `data`,
 read under that kind. Each binding names its `source` and carries optional
 `data`, read under the source's kind; absence and JSON null remain distinct.
@@ -74,9 +74,9 @@ binding-specification publisher policy; other publishers choose their own.
 
 Idempotence promises are stated in operation descriptions and the interface
 prose. These unbound contracts carry no operation-level `idempotent` member.
-Concrete bindings make their own core `idempotent` claims. Correspondence asserts
+Concrete bindings make their own OpenBindings `idempotent` claims. Correspondence asserts
 the described capability; it does not verify behavior. Neither a description nor
-a core claim independently authorizes retries.
+an OpenBindings `idempotent` claim independently authorizes retries.
 
 ## Interfaces
 
@@ -110,7 +110,7 @@ Contracts published against spec **0.1.0** are **not carried in this repository.
 
 ## Profiles and shared documents
 
-Alongside the operation contracts above, the repository publishes **semantics profiles**: documented decision procedures the project's tooling implements, published so independent implementations can produce agreeing results. A profile is a README-only entry — it defines no operations, has no versioned `<version>.json` contract document and no canonical contract URL, and is not something an interface *corresponds to*; its conformance surface is prose plus a shared corpus under [`conformance/`](conformance/). Like the contracts, profiles are non-normative: the core spec requires none of them, and conformance to a profile is claimed independently of every other layer. A **shared document** has the same standing and form: a vocabulary several contracts adopt by reference, written once, with its shapes copied into each adopting contract and kept identical by CI.
+Alongside the operation contracts above, the repository publishes **semantics profiles**: documented decision procedures the project's tooling implements, published so independent implementations can produce agreeing results. A profile is a README-only entry — it defines no operations, has no versioned `<version>.json` contract document and no canonical contract URL, and is not something an interface *corresponds to*; its conformance surface is prose plus a shared corpus under [`conformance/`](conformance/). Like the contracts, profiles are non-normative: the OpenBindings specification requires none of them, and conformance to a profile is claimed independently of every other layer. A **shared document** has the same standing and form: a vocabulary several contracts adopt by reference, written once, with its shapes copied into each adopting contract and kept identical by CI.
 
 - `schema-comparison/` — the **Schema Comparison Profile** (identifier `OB-2020-12`, version 0.1): the JSON Schema comparison semantics behind interface compatibility checking (`CheckInterfaceCompatibility` in the SDKs, `ob compat`) — normalization, the fail-closed profile boundary, directional input/output subsumption, and finding suppression. Corpus: [`conformance/comparison/`](conformance/comparison/).
 - `context/` — the **context document** (version 0.1): what an invocation or a pull may need beyond the operation's input, and how a kind asks for it. It defines the opaque context object an application provides, the `{message, schema}` challenge a kind returns when context is missing, and the `oauth2` annotation an application may act on. Adopted by binding-invoker, operation-invoker and source-puller, each of which says how a challenge reaches its caller and what the attempt promises about effects. Corpus: [`conformance/context/`](conformance/context/).
@@ -189,9 +189,8 @@ These conventions apply to the interfaces published in this directory and are re
 ### Published contract schemas are comparable
 
 The interfaces in this repository keep their operation schemas within the
-[`OB-2020-12` Schema Comparison Profile](schema-comparison/). This is a project
-authoring policy, not a core OpenBindings restriction and not a claim that
-JSON Schema should be limited to that subset. It makes the advertised workflow
+[`OB-2020-12` Schema Comparison Profile](schema-comparison/). The project uses this authoring policy within the interface catalog. OpenBindings
+continues to use JSON Schema as specified. It makes the advertised workflow
 — `ob compat <candidate> <contract>` — useful for the contracts this project
 publishes instead of predictably returning `indeterminate`.
 

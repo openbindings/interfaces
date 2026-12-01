@@ -42,7 +42,7 @@ kind that was asked about. The fixture kinds are illustrative.
 [`context/challenge.schema.json`](context/challenge.schema.json) is the shape
 of the [context document's](../context/) challenge: `message` and `schema`,
 nothing else. Each adopting contract carries the same shape as
-`ContextRequiredDetails`; the core-alignment check compares the copies with
+`ContextRequiredDetails`; the OpenBindings alignment check compares the copies with
 this file. [`context/cases.json`](context/cases.json), validated by
 [`context/fixture.schema.json`](context/fixture.schema.json), holds valid
 challenges (alternatives with the `oauth2` annotation, one secret, a
@@ -86,7 +86,7 @@ One file per rule-cluster, validated by [`selection/fixture.schema.json`](select
 Field semantics:
 
 - `document`: a complete, **valid** OpenBindings interface document, embedded inline. Harnesses run it through their implementation's real document validation before selecting; a document that fails validation is a corpus defect, never an expected outcome.
-- `operation`: the operation identifier the invocation addresses (key or alias; core §5.1 defines which operation it identifies).
+- `operation`: the operation identifier the invocation addresses (key or alias; OpenBindings §5.1 defines which operation it identifies).
 - `supported`: the notional invoker's supported set: the exact kinds it can act on, natively or via a delegate. The fixtures use illustrative `example.*` kinds (`example.openapi@1`, `example.grpc@1`, `example.usage@1`); an unsupported kind is one a source in the document carries that is absent from this set.
 - `selection` (optional): the invocation input's ordered `selection`, a nonempty list of binding keys. Every key must name one of the operation's bindings; the first invocable one wins; a list with no invocable entry is an error, never a fallback. Never present together with `binding`.
 - `binding` (optional): the explicit binding key, the wire contract's binding-addressed form. On the wire `operation` and `binding` are mutually exclusive (the operation is *derived* from an explicit binding); the fixture carries the derived operation key alongside so operation-keyed native APIs can drive the same scenario, with the invariant `document.bindings[binding].operation` = the resolved operation (vacuous for unknown-key fixtures).
@@ -111,7 +111,7 @@ of any real protocol.
 
 The repository evaluates the report and additions schemas. It also inserts each
 case's additions into its input document and checks the result: added keys are
-new, added bindings name the pulled source, the pulled document passes the core
+new, added bindings name the pulled source, the pulled document passes the OpenBindings
 schema, every added binding appears exactly once in the report with its
 operation (added, or existing when `reused`), `uses` labels and existing-entry
 keys name real entries, and every same-document schema reference in an added
@@ -143,24 +143,23 @@ key, and the expected route-to-one status. Available cases additionally pin the
 provider and binding identity; ambiguous cases pin the provider-versus-
 realization stage; unavailable cases pin ordered stable assessment codes.
 
-A name or alias correspondence is the provider's compatibility claim (core
-§5.1 calls it the correspondence claim). The policy sets a candidate aside only
-when the comparison profile returns incompatible under its stated vacuity
+A name or alias correspondence is the provider's compatibility claim (OpenBindings §5.1 calls it the correspondence claim). The policy sets a
+candidate aside only when the comparison profile returns incompatible under its stated vacuity
 exception (`contract_incompatible`); an indeterminate comparison result leaves
 the claim standing, so there is no indeterminate composition state and the
 profile's evidence rides the resolved route for inspection.
 
-The policy is an SDK convention rather than a Core specification semantic.
+The reference SDKs define this policy.
 Putting it here prevents the two reference SDKs from drifting while keeping
 third-party policies free to make different, explicitly identified decisions.
 
 ## Schema comparison (`comparison/`)
 
-This is **comparison-profile conformance**, not general Core or binding-spec
-conformance. Any implementer may adopt the profile; a tool not claiming it is
-not assessed against this suite. The official SDKs also use selected fixture
+This suite assesses **comparison-profile conformance** independently of
+conformance to OpenBindings and to any binding specification. Any implementer
+may claim the profile and use the suite. The official SDKs also use selected fixture
 inputs for separately named snapshot/value-carriage qualification tests. Those
-tests exercise SDK implementation commitments, not new Core requirements.
+tests exercise the SDK implementation commitments.
 Neither suite alone qualifies all SDK invocation, storage or transform paths.
 
 The manifest's required `exactValues` entry names `exact-values.json`, validated
@@ -215,7 +214,7 @@ Each fixture file embeds a **left** (target/contract) and **right** (candidate) 
 
 Field semantics:
 
-- `mode`: `subsume` pairs operations across the two documents (by key, then across the flat key+aliases namespace, core §5.1), runs the profile's directional check on each pair's `direction` schemas, and collapses per-operation verdicts by dominance (`incompatible` > `indeterminate` > `compatible`; a left operation with no pair is incompatible, a right-only operation is compatible). `identical` compares normalized structure using exact instance equality and the profile's schema-union permutation rule (`compatible` asserts identity, `incompatible` asserts difference); no JCS prerequisite applies.
+- `mode`: `subsume` pairs operations across the two documents (by key, then across the flat key+aliases namespace, OpenBindings §5.1), runs the profile's directional check on each pair's `direction` schemas, and collapses per-operation verdicts by dominance (`incompatible` > `indeterminate` > `compatible`; a left operation with no pair is incompatible, a right-only operation is compatible). `identical` compares normalized structure using exact instance equality and the profile's schema-union permutation rule (`compatible` asserts identity, `incompatible` asserts difference); no JCS prerequisite applies.
 - `direction`: which operation schema slot (`input` or `output`) the fixture compares, carried in the manifest entry.
 - Operation schemas may use the **object form**, the **boolean form** (`true`/`false`, compared via their object spellings per the profile), or be **absent** — absent means unspecified: in `subsume` mode the slot's comparison is skipped (the profile's suppression rule), and in `identical` mode an absent slot is identical only to an absent one.
 - `verdict` / `expected.summary.verdict`: the outcome a conforming implementation must reach; the two must agree (harnesses check this).
@@ -245,6 +244,6 @@ Selection fixtures are authored against **operation-invoker contract 0.1**, pull
 ## Embedded documents
 
 CI extracts every OBI document the fixtures carry and validates each against the
-vendored core schema and the repository's field-order check. Fixture kinds are
+vendored OpenBindings schema and the repository's field-order check. Fixture kinds are
 illustrative; their labels and data are examples, not the semantics of any
 real protocol.

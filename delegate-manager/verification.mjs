@@ -16,11 +16,11 @@ const examples = read(resolve(here, 'examples.json'));
 // Immutable pre-migration input: replacing the canonical file must not turn
 // old/new comparison into a comparison of the new document with itself.
 const original = read(resolve(root, 'conformance/delegate-manager/legacy-location-draft.json'));
-const coreSchema = read(resolve(root, '.github/scripts/openbindings.schema.json'));
+const openBindingsSchema = read(resolve(root, '.github/scripts/openbindings.schema.json'));
 const require = createRequire(resolve(root, '.github/package.json'));
 const Ajv2020 = require('ajv/dist/2020.js');
 const ajv = new Ajv2020({ strict: false, allErrors: true, validateFormats: false });
-const validateOBI = ajv.compile(coreSchema);
+const validateOBI = ajv.compile(openBindingsSchema);
 let checks = 0;
 function check(name, body) {
   body();
@@ -96,8 +96,8 @@ function preferenceMapIsWellFormed(value, roles) {
       roles.includes(role) && Number.isFinite(preference));
 }
 
-check('complete draft conforms to the Core document schema', () => valid(validateOBI, document));
-check('first-version label, with independent Core version', () => {
+check('complete draft conforms to the OpenBindings document schema', () => valid(validateOBI, document));
+check('first-version label, with independent OpenBindings version', () => {
   assert.equal(document.version, '0.1.0');
   assert.equal(document.openbindings, '0.2.0');
 });

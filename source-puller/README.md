@@ -74,7 +74,7 @@ unassessed one is left as it is, never duplicated.
 An added binding realizes an added operation, with one exception. When one of
 an offered operation's identifiers, its key or one of its aliases, already
 identifies an operation of the document, as its key or one of its aliases (an
-alias identifies an operation exactly as its key does, core §5.1), the puller
+alias identifies an operation exactly as its key does, OpenBindings §5.1), the puller
 compares the offered `input`
 and `output` with the existing operation's. Equal under the
 [schema-comparison profile's](../schema-comparison/) identical mode with the
@@ -97,7 +97,7 @@ An addition never claims the author's shape: an item that needs a `schemas`
 entry, or another operation's `input` or `output`, that the document holds
 with another shape than the source's is `omitted` as a `conflict` too, and so
 is an item whose additions would declare again an identifier the document
-declares, a `$id` or a plain name (core §7.2). An addition may exist only for a
+declares, a `$id` or a plain name (OpenBindings §7.2). An addition may exist only for a
 proposal, realized by no added binding.
 
 Added bindings claim faithful invocation paths under their source's kind in
@@ -105,10 +105,10 @@ the observed source state. Runtime context, configuration and host
 availability are separate concerns.
 
 Operation grouping, naming, aliases, schema projection and reference management
-are projection choices under the core and the kind. No mapping from what a
-source offers to operations, reference-inlining algorithm or byte-stable
-ordering is prescribed. There are no added core authentication or generic
-transform fields.
+are projection choices under the rules of OpenBindings and the kind. The
+contract leaves the mapping from offered features to operations, reference
+inlining and byte ordering to the implementation. Authentication and generic
+transforms remain outside this interface.
 
 A pull changes neither the input document nor the source, and performs none of
 the source's operations. Idempotency concerns intended effects; it does not
@@ -209,7 +209,7 @@ differently, `remove` names what it would no longer write (`data`, `input` or
 `output`, each at most once and never also carried), at least one of the four
 appears, and `uses` names the additions the proposed `data` needs. The
 operation's `description`, and the binding's `preference` and `idempotent`
-(core §5.3), are the author's and are never in a proposal, so applying one
+(OpenBindings §5.3), are the author's and are never in a proposal, so applying one
 cannot touch them. For a schema the proposal is `{schema}`: the schema the
 puller would write. For the source it is `{data}` or `{remove: ["data"]}`, and
 only a kind whose definition lets it refresh its own source data ever proposes
@@ -221,7 +221,7 @@ on the old output may fail), `dangerous` (a caller may fail depending on how it
 was written) or `non-breaking` (no caller is affected). A kind that cannot
 classify a change says `dangerous`. A `non-breaking` proposal that carries
 only an operation's `input` or `output` leaves the existing binding realizing
-its operation as core §5.3 states realization, so the author may decline it
+its operation as defined in OpenBindings §5.3, so the author may decline it
 without breaking the binding's claim; the entry stays `stale`, and the drift
 stays reported. A proposal of binding or source data says the kind would now
 write the data differently, and the existing data may no longer reach what the

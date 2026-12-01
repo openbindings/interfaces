@@ -156,7 +156,7 @@ adoption is normal and honest.
 - `mint` is safe to retry under this contract's renewal guarantees: the
   credential is never consumed, but each retry mints a distinct live token.
   Retry policy follows that specific behavior, not an operation-level
-  `idempotent` member; core defines that member only on concrete bindings.
+  `idempotent` member; OpenBindings defines that member only on concrete bindings.
 - `refresh` does not promise idempotence: retrying middleware
   that re-presents a refresh token after an ambiguous outcome is the
   reuse-detection family-kill trigger.

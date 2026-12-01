@@ -67,8 +67,8 @@ jobs:
       - name: Validate Delegate Manager documents and fixtures
         run: node delegate-manager/verification.mjs
 
-      - name: Check core and kind-data contract alignment
-        run: node .github/scripts/check-core-alignment.mjs
+      - name: Check contract alignment with OpenBindings and kind data
+        run: node .github/scripts/check-openbindings-alignment.mjs
 
       - name: Validate comparison corpus against its schemas
         run: |
@@ -79,7 +79,7 @@ jobs:
             ajv validate -s conformance/comparison/fixture.schema.json -d "$f" --spec=draft2020
           done
 
-      - name: Check exact-value fixture carriage (not Core conformance)
+      - name: Check exact-value fixture carriage for the comparison profile
         run: node .github/scripts/check-exact-value-fixtures.mjs
 
       - name: Check comparison manifest consistency

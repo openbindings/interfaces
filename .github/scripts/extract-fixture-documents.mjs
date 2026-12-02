@@ -53,4 +53,4 @@ for (const test of read('conformance/delegate-manager/admission.json').cases) {
 const examples = read('delegate-manager/examples.json');
 save('delegate-expected', examples.expectedInterface);
 save('delegate-provider', examples.providerInterface);
-console.log(`extracted ${count} embedded documents; conformance/delegate-manager/legacy-location-draft.json is an explicitly historical, pre-kind input`);
+console.log(`extracted ${count} embedded documents`);

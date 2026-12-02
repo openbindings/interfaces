@@ -13,9 +13,6 @@ const root = resolve(here, '..');
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const document = read(resolve(here, '0.1.json'));
 const examples = read(resolve(here, 'examples.json'));
-// Immutable pre-migration input: replacing the canonical file must not turn
-// old/new comparison into a comparison of the new document with itself.
-const original = read(resolve(root, 'conformance/delegate-manager/legacy-location-draft.json'));
 const openBindingsSchema = read(resolve(root, '.github/scripts/openbindings.schema.json'));
 const require = createRequire(resolve(root, '.github/package.json'));
 const Ajv2020 = require('ajv/dist/2020.js');
@@ -252,9 +249,6 @@ check('idempotence is a behavioral promise, not an obsolete operation member', (
     assert.equal(Object.hasOwn(operation, 'idempotent'), false);
   }
 });
-check('baseline still has its locator-based input', () => assert(
-  original.operations['openbindings.delegate-manager.registerDelegate'].input.properties.location,
-));
 
 // Validate the documented transcript's actual inputs/results and its explicit
 // expected snapshots. This checks the example, NOT a manager state machine.

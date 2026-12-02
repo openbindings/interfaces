@@ -14,7 +14,7 @@ A generic store of named JSON documents: `get`, `set`, and `delete` whole JSON o
 
 This interface is **not required by any implementation**. The [`binding-invoker`](../binding-invoker/) contract carries context by value and may challenge for missing requirements; it prescribes no storage architecture. A document store is one place context-shaped state can **durably live at rest** when a substitutable storage seam is useful. An implementation may instead use a private store, a credential broker, caller-only context, or no persistence.
 
-Like every interface in this catalog it is **non-normative**: the core spec requires it of no one, and conformance is claimed independently of every other layer (an implementation may carry `get`/`set` alone and be fully usable for those; checking a whole contract for full correspondence is a separate, opt-in assertion).
+Like every interface in this catalog it is **non-normative**: the OpenBindings specification requires it of no one, and conformance is claimed independently of every other layer (an implementation may carry `get`/`set` alone and be fully usable for those; checking a whole contract for full correspondence is a separate, opt-in assertion).
 
 ## Using it as a context store
 

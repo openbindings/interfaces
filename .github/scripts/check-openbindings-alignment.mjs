@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Contract-boundary regressions for the sources core model. This checks
+// Contract-boundary regressions for the OpenBindings sources model. This checks
 // artifacts and schema behavior; it is not an invoker or puller implementation.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -12,14 +12,14 @@ const read = (name) => JSON.parse(readFileSync(resolve(root, name), 'utf8'));
 const require = createRequire(resolve(root, '.github/package.json'));
 const Ajv2020 = require('ajv/dist/2020.js');
 const ajv = new Ajv2020({ strict: false, allErrors: true, validateFormats: false });
-const core = ajv.compile(read('.github/scripts/openbindings.schema.json'));
+const validateOpenBindings = ajv.compile(read('.github/scripts/openbindings.schema.json'));
 const contracts = new Map();
 for (const entry of readdirSync(root, { withFileTypes: true })) {
   if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
   for (const file of readdirSync(resolve(root, entry.name))) {
     if (!/^\d.*\.json$/.test(file)) continue;
     const doc = read(`${entry.name}/${file}`);
-    assert(core(doc), `${entry.name}/${file}: ${JSON.stringify(core.errors)}`);
+    assert(validateOpenBindings(doc), `${entry.name}/${file}: ${JSON.stringify(validateOpenBindings.errors)}`);
     for (const operation of Object.values(doc.operations)) {
       assert(!Object.hasOwn(operation, 'idempotent'), 'idempotent belongs to a binding');
     }
@@ -68,7 +68,7 @@ const puller = contracts.get('source-puller');
 // The opening payload names one binding of a carried document. A key that names
 // no binding is a run-time outcome (ERR_BINDING_NOT_FOUND), not a shape error.
 // Data presence lives in the document, on the binding and on its source, so
-// each variant is a core document.
+// each variant is an OpenBindings document.
 const invocationDocument = {
   openbindings: '0.2.0',
   operations: { op: {} },
@@ -81,7 +81,7 @@ for (const data of [absent, null, false, 0, '', [], { target: 'native' }]) {
     const document = structuredClone(invocationDocument);
     const entry = carrier === 'binding' ? document.bindings.b : document.sources.s;
     if (data !== absent) entry.data = data;
-    assert(core(document), JSON.stringify(core.errors));
+    assert(validateOpenBindings(document), JSON.stringify(validateOpenBindings.errors));
     accepts(invocation, { interface: document, binding: 'b' });
   }
 }
@@ -138,7 +138,7 @@ for (const doc of contracts.values()) {
         const value = example[side];
         for (const candidate of [value, value?.interface, value?.input?.interface]) {
           if (candidate && Object.hasOwn(candidate, 'openbindings')) {
-            assert(core(candidate), JSON.stringify(core.errors));
+            assert(validateOpenBindings(candidate), JSON.stringify(validateOpenBindings.errors));
           }
         }
       }
@@ -247,7 +247,7 @@ function checkDescription(input, output, label) {
 function checkCheckedEntry(input, output, label) {
   assert.equal(output.kind, input.kind, `${label}: the checked entry names the kind asked about`);
   const carrier = { openbindings: '0.2.0', operations: {}, sources: { checked: output } };
-  assert(core(carrier), `${label}: the checked entry is a core sources entry: ${JSON.stringify(core.errors)}`);
+  assert(validateOpenBindings(carrier), `${label}: the checked entry is an OpenBindings sources entry: ${JSON.stringify(validateOpenBindings.errors)}`);
 }
 {
   const list = descriptorOperation('listKinds'), describe = descriptorOperation('describeKind'), check = descriptorOperation('checkSource');
@@ -311,7 +311,7 @@ function insertAdditions(document, source, additions, label) {
       merged[map] = { ...(merged[map] ?? {}), [key]: value };
     }
   }
-  assert(core(merged), `${label}: ${JSON.stringify(core.errors)}`);
+  assert(validateOpenBindings(merged), `${label}: ${JSON.stringify(validateOpenBindings.errors)}`);
   return merged;
 }
 // The schemas keys named by "#/schemas/" references anywhere in a JSON value.
@@ -642,4 +642,4 @@ for (const entry of [
   { status: 'conflict', ...omission, existing: 'operations/getUser', offered: {}, alsoIdentifies: [] },
   { status: 'conflict', ...omission, existing: 'operations/getUser', offered: {}, through: [] },
 ]) accepts(omitted, entry, false);
-console.log(`core-alignment: ${contracts.size} structurally conformant documents, ${compiled} contracts compile; invocation request, presence, frame shape, challenge, kind description, pull and report controls pass`);
+console.log(`openbindings-alignment: ${contracts.size} structurally conformant documents, ${compiled} contracts compile; invocation request, presence, frame shape, challenge, kind description, pull and report controls pass`);

@@ -28,4 +28,4 @@ for(const c of pack.cases){
  }
 }
 assert(roundingControls>0,'native-rounding negative controls missing');
-console.log(JSON.stringify({scope:'comparison-profile fixture integrity, not Core conformance',cases:ids.size,texts,nativeRoundtripTokenChangesDetected:roundingControls}));
+console.log(JSON.stringify({scope:'comparison-profile fixture integrity',cases:ids.size,texts,nativeRoundtripTokenChangesDetected:roundingControls}));

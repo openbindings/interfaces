@@ -2,7 +2,7 @@
 
 An operation invoker invokes an operation described by an OpenBindings interface document. Given an interface and an operation name or a specific binding key, it resolves that name or key against the document, selects a binding, validates values against the operation's schemas, and drives the underlying [binding invoker](../binding-invoker/).
 
-This is a reusable invocation contract, not a requirement of core OpenBindings. Conformance is claimed and versioned independently of core conformance and of every kind definition.
+This is a reusable invocation contract, not a requirement of OpenBindings. Conformance is claimed and versioned independently of OpenBindings conformance and of every kind definition.
 
 It is the resolving peer of the binding invoker, and the two share one frame protocol.
 
@@ -30,14 +30,14 @@ These operations are offered for voluntary adoption under the
 [publication boundary](../#publication-boundary). The document carrier is not a
 conformance certificate. Admission of partially invalid documents, validation
 preparation timing, caching, recovery and error precedence on malformed requests
-are implementation policy. The described name resolution still follows the core.
+are implementation policy. The described name resolution still follows OpenBindings.
 
 ## What an operation invoker does
 
 The operation describes the following capability. These points describe the
 caller-facing meaning, not a required execution pipeline:
 
-1. **Resolves the name or key.** An `operation` name resolves across the flat key-and-alias namespace (core §5.1) to the operation and a selected binding; a `binding` key resolves to that binding, and the operation is derived from it. Bindings are found by the resolved operation key, not the alias used to reach it.
+1. **Resolves the name or key.** An `operation` name resolves across the flat key-and-alias namespace (OpenBindings §5.1) to the operation and a selected binding; a `binding` key resolves to that binding, and the operation is derived from it. Bindings are found by the resolved operation key, not the alias used to reach it.
 2. **Resolves a binding** (operation-key case). The candidate set is the operation's bindings whose sources' kinds the invoker can act on. The contract follows caller policy and each binding's kind without inventing a ranking:
    - an explicit `binding` key is used directly;
    - when the caller supplies an ordered `selection`, the first listed binding the invoker can act on is used. The list passes over only what the invoker cannot act on, the one fact a caller may not know. Every listed key must name one of the operation's bindings, and the list never falls back to a binding it does not name: a key that names no binding of the operation, or a list with none the invoker can act on, fails with `ERR_BINDING_NOT_FOUND`;
@@ -46,7 +46,7 @@ caller-facing meaning, not a required execution pipeline:
    - several candidates fail with `ERR_BINDING_SELECTION_REQUIRED`.
 
    `preference`, `deprecated`, key order, and implementation registration order do not silently choose among alternatives. An application may apply any policy it owns, then express the result through an explicit binding or an ordered selection.
-3. **Validates values against the operation's schemas.** Each input value is checked before forwarding and each successful output value before relaying, where that side declares a schema. Validity follows [core §5.5](https://github.com/openbindings/spec/blob/release/0.2/openbindings.md#55-schemas): JSON Schema 2020-12, `format` as annotation where assertion is optional, ECMA-262 patterns with Unicode semantics, and the OBI reference environment. An established mismatch is `ERR_OPERATION_VALIDATION_FAILED`; a check that cannot give a verdict is `ERR_SCHEMA_UNRESOLVED`. Neither permits forwarding that value as validated. An absent schema states no constraint: values on that side are forwarded without a validation claim. No whole-graph readiness check is required.
+3. **Validates values against the operation's schemas.** Each input value is checked before forwarding and each successful output value before relaying, where that side declares a schema. Validity follows [OpenBindings §5.5](https://github.com/openbindings/spec/blob/release/0.2/openbindings.md#55-schemas): JSON Schema 2020-12, `format` as annotation where assertion is optional, ECMA-262 patterns with Unicode semantics, and the OBI reference environment. An established mismatch is `ERR_OPERATION_VALIDATION_FAILED`; a check that cannot give a verdict is `ERR_SCHEMA_UNRESOLVED`. Neither permits forwarding that value as validated. An absent schema states no constraint: values on that side are forwarded without a validation claim. No whole-graph readiness check is required.
 4. **Drives the binding invocation,** forwarding the document, the selected binding's key, and caller context. The binding invoker applies any kind-defined adaptation. The operation invoker preserves the binding invoker's frame ordering and operation-value payloads, subject to step 3's validation. An unsuccessful terminal frame remains unsuccessful; `CONTEXT_REQUIRED` details and opaque application failure data are relayed unchanged without output-schema validation. This layer may terminate with its own resolution or validation failure, but does not apply a second transformation.
 
 ## The frame exchange

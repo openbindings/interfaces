@@ -68,6 +68,27 @@
             },
             "output": {
                 "$ref": "#/schemas/Token"
+            },
+            "examples": {
+                "fromCredential": {
+                    "description": "Mints from an API key. The credential is not consumed or returned, and this provider issues no refresh token. The values marked Secret are placeholders.",
+                    "input": {
+                        "credential": "example-api-key"
+                    },
+                    "output": {
+                        "accessToken": "example-access-token-1",
+                        "expiresAt": "2026-12-02T16:00:00Z"
+                    }
+                },
+                "ambient": {
+                    "description": "A provider that mints from identity it already holds, such as a command-line login, takes no credential. This one also issues a refresh token. The values marked Secret are placeholders.",
+                    "input": {},
+                    "output": {
+                        "accessToken": "example-access-token-2",
+                        "expiresAt": "2026-12-02T16:00:00Z",
+                        "refreshToken": "example-refresh-token-1"
+                    }
+                }
             }
         },
         "openbindings.token-provider.refresh": {
@@ -87,6 +108,19 @@
             },
             "output": {
                 "$ref": "#/schemas/Token"
+            },
+            "examples": {
+                "rotating": {
+                    "description": "A rotating provider returns a successor refresh token; the caller persists it before discarding the one it presented. The values marked Secret are placeholders.",
+                    "input": {
+                        "refreshToken": "example-refresh-token-1"
+                    },
+                    "output": {
+                        "accessToken": "example-access-token-3",
+                        "expiresAt": "2026-12-02T17:00:00Z",
+                        "refreshToken": "example-refresh-token-2"
+                    }
+                }
             }
         },
         "openbindings.token-provider.introspect": {
@@ -106,6 +140,22 @@
             },
             "output": {
                 "$ref": "#/schemas/TokenInfo"
+            },
+            "examples": {
+                "active": {
+                    "description": "The token currently applies, so introspection describes it; an expired, revoked or unrecognized token completes unsuccessfully instead. TokenInfo carries no secret. The values marked Secret are placeholders.",
+                    "input": {
+                        "token": "example-access-token-1"
+                    },
+                    "output": {
+                        "subject": "user-1842",
+                        "scopes": [
+                            "tasks:read",
+                            "tasks:write"
+                        ],
+                        "expiresAt": "2026-12-02T16:00:00Z"
+                    }
+                }
             }
         },
         "openbindings.token-provider.revoke": {
@@ -125,6 +175,15 @@
             },
             "output": {
                 "type": "null"
+            },
+            "examples": {
+                "end": {
+                    "description": "Ends a refresh token the caller holds. Success means the token no longer applies at this provider, as it would for a token already inactive or never issued here. The values marked Secret are placeholders.",
+                    "input": {
+                        "token": "example-refresh-token-2"
+                    },
+                    "output": null
+                }
             }
         }
     }

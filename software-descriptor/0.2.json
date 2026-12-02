@@ -43,6 +43,19 @@
             "description": "Return identity and metadata about this software. This operation is idempotent: repeating it with the same input in context that does not change its intended effects produces no additional intended operation-level effects after the first application. This does not promise identical results or authorize retries.",
             "output": {
                 "$ref": "#/schemas/SoftwareIdentity"
+            },
+            "examples": {
+                "invoker": {
+                    "description": "An illustrative binding invoker identifying itself. version is the build's version, distinct from the version of any contract it carries.",
+                    "output": {
+                        "name": "Example Invoker",
+                        "version": "1.4.2",
+                        "description": "Invokes OpenBindings bindings for the kinds it reads.",
+                        "homepage": "https://invoker.example.com",
+                        "repository": "https://git.example.com/invoker",
+                        "maintainer": "Example Tools Team"
+                    }
+                }
             }
         }
     }

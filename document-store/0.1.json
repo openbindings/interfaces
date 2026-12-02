@@ -35,6 +35,25 @@
                     }
                 ],
                 "description": "The stored document, or null when no entry exists for the key."
+            },
+            "examples": {
+                "found": {
+                    "description": "The document stored under the key, returned whole.",
+                    "input": {
+                        "key": "templates/welcome"
+                    },
+                    "output": {
+                        "subject": "Welcome to Example",
+                        "body": "Hello {name}, your account is ready."
+                    }
+                },
+                "absent": {
+                    "description": "No entry exists for the key. A stored value is always an object, so null means only that.",
+                    "input": {
+                        "key": "templates/farewell"
+                    },
+                    "output": null
+                }
             }
         },
         "openbindings.document-store.set": {
@@ -58,6 +77,19 @@
             },
             "output": {
                 "type": "null"
+            },
+            "examples": {
+                "store": {
+                    "description": "Stores the document whole under the key, replacing any document already there.",
+                    "input": {
+                        "key": "templates/welcome",
+                        "value": {
+                            "subject": "Welcome to Example",
+                            "body": "Hello {name}, your account is ready."
+                        }
+                    },
+                    "output": null
+                }
             }
         },
         "openbindings.document-store.delete": {
@@ -77,6 +109,15 @@
             },
             "output": {
                 "type": "null"
+            },
+            "examples": {
+                "remove": {
+                    "description": "Removes the entry under the key. Deleting a key with no entry succeeds the same way.",
+                    "input": {
+                        "key": "templates/welcome"
+                    },
+                    "output": null
+                }
             }
         }
     }

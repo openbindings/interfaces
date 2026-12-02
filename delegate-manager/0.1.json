@@ -101,6 +101,74 @@
                 "required": [
                     "roles"
                 ]
+            },
+            "examples": {
+                "templateStorage": {
+                    "description": "An illustrative application advertising one role. Its accepted interface is carried by value: an unbound OBI whose two operations are what a provider must offer for the role.",
+                    "output": {
+                        "roles": [
+                            {
+                                "id": "templateStorage",
+                                "description": "Holds the application's message templates. Admission requires correspondence with the accepted interface and the administrator's separate approval. Several registrations may hold the role; the highest preference serves new template namespaces, ties are settled by the administrator, and existing namespaces keep their provider until an explicit cutover. There is no built-in provider; when the assigned provider is missing or unavailable, template reads fail rather than move elsewhere.",
+                                "acceptedInterfaces": [
+                                    {
+                                        "openbindings": "0.2.0",
+                                        "name": "Template storage",
+                                        "operations": {
+                                            "openbindings.document-store.get": {
+                                                "description": "Retrieve the document stored under a key, or null when there is none.",
+                                                "input": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "key": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "key"
+                                                    ],
+                                                    "additionalProperties": false
+                                                },
+                                                "output": {
+                                                    "oneOf": [
+                                                        {
+                                                            "type": "object"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "openbindings.document-store.set": {
+                                                "description": "Store a document under a key, replacing any document already there.",
+                                                "input": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "key": {
+                                                            "type": "string"
+                                                        },
+                                                        "value": {
+                                                            "type": "object"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "key",
+                                                        "value"
+                                                    ],
+                                                    "additionalProperties": false
+                                                },
+                                                "output": {
+                                                    "type": "null"
+                                                }
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
             }
         },
         "openbindings.delegate-manager.registerDelegate": {
@@ -133,6 +201,175 @@
             },
             "output": {
                 "$ref": "#/schemas/DelegateRegistration"
+            },
+            "examples": {
+                "enroll": {
+                    "description": "A new enrollment in the templateStorage role. readTemplate and writeTemplate carry the accepted interface's operation keys as aliases, so the provider corresponds to it. The manager assigns the identifier, retains the whole interface, and starts with no explicit preferences.",
+                    "input": {
+                        "interface": {
+                            "openbindings": "0.2.0",
+                            "name": "Example template store",
+                            "operations": {
+                                "readTemplate": {
+                                    "description": "Retrieve the template stored under a key, or null when there is none.",
+                                    "aliases": [
+                                        "openbindings.document-store.get"
+                                    ],
+                                    "input": {
+                                        "type": "object",
+                                        "properties": {
+                                            "key": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": [
+                                            "key"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    "output": {
+                                        "oneOf": [
+                                            {
+                                                "type": "object"
+                                            },
+                                            {
+                                                "type": "null"
+                                            }
+                                        ]
+                                    }
+                                },
+                                "writeTemplate": {
+                                    "description": "Store a template under a key, replacing any template already there.",
+                                    "aliases": [
+                                        "openbindings.document-store.set"
+                                    ],
+                                    "input": {
+                                        "type": "object",
+                                        "properties": {
+                                            "key": {
+                                                "type": "string"
+                                            },
+                                            "value": {
+                                                "type": "object"
+                                            }
+                                        },
+                                        "required": [
+                                            "key",
+                                            "value"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    "output": {
+                                        "type": "null"
+                                    }
+                                }
+                            },
+                            "sources": {
+                                "store": {
+                                    "kind": "example.store@1"
+                                }
+                            },
+                            "bindings": {
+                                "readTemplate.store": {
+                                    "operation": "readTemplate",
+                                    "source": "store",
+                                    "data": "read"
+                                },
+                                "writeTemplate.store": {
+                                    "operation": "writeTemplate",
+                                    "source": "store",
+                                    "data": "write"
+                                }
+                            }
+                        },
+                        "roles": [
+                            "templateStorage"
+                        ]
+                    },
+                    "output": {
+                        "id": "registration-1",
+                        "interface": {
+                            "openbindings": "0.2.0",
+                            "name": "Example template store",
+                            "operations": {
+                                "readTemplate": {
+                                    "description": "Retrieve the template stored under a key, or null when there is none.",
+                                    "aliases": [
+                                        "openbindings.document-store.get"
+                                    ],
+                                    "input": {
+                                        "type": "object",
+                                        "properties": {
+                                            "key": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": [
+                                            "key"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    "output": {
+                                        "oneOf": [
+                                            {
+                                                "type": "object"
+                                            },
+                                            {
+                                                "type": "null"
+                                            }
+                                        ]
+                                    }
+                                },
+                                "writeTemplate": {
+                                    "description": "Store a template under a key, replacing any template already there.",
+                                    "aliases": [
+                                        "openbindings.document-store.set"
+                                    ],
+                                    "input": {
+                                        "type": "object",
+                                        "properties": {
+                                            "key": {
+                                                "type": "string"
+                                            },
+                                            "value": {
+                                                "type": "object"
+                                            }
+                                        },
+                                        "required": [
+                                            "key",
+                                            "value"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    "output": {
+                                        "type": "null"
+                                    }
+                                }
+                            },
+                            "sources": {
+                                "store": {
+                                    "kind": "example.store@1"
+                                }
+                            },
+                            "bindings": {
+                                "readTemplate.store": {
+                                    "operation": "readTemplate",
+                                    "source": "store",
+                                    "data": "read"
+                                },
+                                "writeTemplate.store": {
+                                    "operation": "writeTemplate",
+                                    "source": "store",
+                                    "data": "write"
+                                }
+                            }
+                        },
+                        "roles": [
+                            "templateStorage"
+                        ],
+                        "rolePreferences": {}
+                    }
+                }
             }
         },
         "openbindings.delegate-manager.listDelegates": {
@@ -161,6 +398,103 @@
                 "required": [
                     "delegates"
                 ]
+            },
+            "examples": {
+                "byRole": {
+                    "description": "The registrations recorded in the templateStorage role, here after a preference of 20 was set, each with its retained interface and its complete explicit preferences. Listing reports enrollment, not a selection.",
+                    "input": {
+                        "role": "templateStorage"
+                    },
+                    "output": {
+                        "delegates": [
+                            {
+                                "id": "registration-1",
+                                "interface": {
+                                    "openbindings": "0.2.0",
+                                    "name": "Example template store",
+                                    "operations": {
+                                        "readTemplate": {
+                                            "description": "Retrieve the template stored under a key, or null when there is none.",
+                                            "aliases": [
+                                                "openbindings.document-store.get"
+                                            ],
+                                            "input": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "key": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "key"
+                                                ],
+                                                "additionalProperties": false
+                                            },
+                                            "output": {
+                                                "oneOf": [
+                                                    {
+                                                        "type": "object"
+                                                    },
+                                                    {
+                                                        "type": "null"
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        "writeTemplate": {
+                                            "description": "Store a template under a key, replacing any template already there.",
+                                            "aliases": [
+                                                "openbindings.document-store.set"
+                                            ],
+                                            "input": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "key": {
+                                                        "type": "string"
+                                                    },
+                                                    "value": {
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "key",
+                                                    "value"
+                                                ],
+                                                "additionalProperties": false
+                                            },
+                                            "output": {
+                                                "type": "null"
+                                            }
+                                        }
+                                    },
+                                    "sources": {
+                                        "store": {
+                                            "kind": "example.store@1"
+                                        }
+                                    },
+                                    "bindings": {
+                                        "readTemplate.store": {
+                                            "operation": "readTemplate",
+                                            "source": "store",
+                                            "data": "read"
+                                        },
+                                        "writeTemplate.store": {
+                                            "operation": "writeTemplate",
+                                            "source": "store",
+                                            "data": "write"
+                                        }
+                                    }
+                                },
+                                "roles": [
+                                    "templateStorage"
+                                ],
+                                "rolePreferences": {
+                                    "templateStorage": 20
+                                }
+                            }
+                        ]
+                    }
+                }
             }
         },
         "openbindings.delegate-manager.setDelegatePreference": {
@@ -199,6 +533,26 @@
             },
             "output": {
                 "type": "null"
+            },
+            "examples": {
+                "prefer": {
+                    "description": "Sets an explicit preference for the registration in one of its roles. The interface and every other preference are unchanged.",
+                    "input": {
+                        "id": "registration-1",
+                        "role": "templateStorage",
+                        "preference": 20
+                    },
+                    "output": null
+                },
+                "clear": {
+                    "description": "null removes the explicit entry, restoring effective preference zero; an explicit 0 would instead stay stored as an entry.",
+                    "input": {
+                        "id": "registration-1",
+                        "role": "templateStorage",
+                        "preference": null
+                    },
+                    "output": null
+                }
             }
         },
         "openbindings.delegate-manager.unregisterDelegate": {
@@ -219,6 +573,15 @@
             },
             "output": {
                 "type": "null"
+            },
+            "examples": {
+                "remove": {
+                    "description": "Removes the registration with all its role memberships and preferences. Repeating the call, or naming an id that is absent, succeeds the same way.",
+                    "input": {
+                        "id": "registration-1"
+                    },
+                    "output": null
+                }
             }
         }
     }

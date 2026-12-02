@@ -145,16 +145,25 @@ next attempt carries the context object.
   `context`.
 - The [operation invoker](../operation-invoker/) forwards context to the
   binding it selects and relays a challenge unchanged.
-- The [source puller](../source-puller/) completes unsuccessfully with
-  `CONTEXT_REQUIRED` and the challenge as its data when a kind needs context to
-  read a source; a pull only reads, so it promises nothing about effects. The
-  next call carries `context`.
-- The [kind descriptor's](../kind-descriptor/) `checkSource` completes
-  unsuccessfully with `CONTEXT_REQUIRED` and the challenge as its data when a
-  kind needs context to check a proposed source entry. A check that challenges
-  promises what any check does: it changes no document and performs none of
-  the source's operations; `describeKind` discloses whether a check runs
-  something the source data names. The next call carries `context`.
+- The [source puller](../source-puller/) answers with the challenge, as
+  `{"challenge": {...}}` in place of additions and a report, when a kind needs
+  context to read a source. The source's context is part of the pull's input,
+  so the challenge is part of its output, not an unsuccessful completion; a
+  pull only reads, so it promises nothing about effects. The next call carries
+  `context`.
+- The [kind descriptor's](../kind-descriptor/) `checkSource` answers with the
+  challenge the same way, in place of an entry, when a kind needs context to
+  check a proposed source entry. A check that challenges promises what any
+  check does: it changes no document and performs none of the source's
+  operations; `describeKind` discloses whether a check runs something the
+  source data names. The next call carries `context`.
+
+When a pull or a check is itself reached through a binding, `CONTEXT_REQUIRED`
+from that invocation is the binding invoker's: the service performing the pull
+or the check needs context of its own, which the invocation's `context`
+carries. A caller can therefore tell the two apart: the source's challenge
+arrives as the operation's answer, the service's as its unsuccessful
+completion.
 
 An adopter may say more about its own channel. It does not add members to the
 challenge, define context member names, or move acquisition into the contract.
@@ -184,5 +193,8 @@ challenge, define context member names, or move acquisition into the contract.
 [`conformance/context/challenge.schema.json`](../conformance/context/challenge.schema.json)
 is the challenge's shape; each adopting contract carries a copy as
 `ContextRequiredDetails`, and CI checks that the copies equal it.
+[`conformance/context/context.schema.json`](../conformance/context/context.schema.json)
+is the context object's shape; each adopting contract carries a copy as
+`Context`, under that one name, and CI checks those copies the same way.
 [`conformance/context/cases.json`](../conformance/context/cases.json) holds
 valid and invalid challenges, among them the example above.

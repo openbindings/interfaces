@@ -30,7 +30,7 @@ convenience it buys is one question, which kind to use, answered by
 operations it performs under the kind. `describeKind` returns one kind's
 description, those operations, what its check and its pull do, and the
 schemas of its source data and binding data. `checkSource` takes a proposed source entry and
-returns the entry the kind stands behind. The first two are capability queries
+returns the entry the kind stands behind, a rejection, or a challenge for context it needs. The first two are capability queries
 and perform nothing under any kind; the third reads what the kind needs to
 read and is disclosed by `describeKind`.
 
@@ -115,13 +115,19 @@ the document that the data names, is the kind's definition, disclosed through
 `describeKind`.
 
 A kind that needs values it was not given, as when a description sits behind
-sign-in, completes unsuccessfully with `CONTEXT_REQUIRED` and the
-[context document's](../context/) challenge, `{message, schema}` (the
-contract's `ContextRequiredDetails`), as its data; a later call supplies the
-values as `context`. An entry the kind rejects
-completes unsuccessfully with a message a person can read and a code the kind
-or the implementation defines; this interface owns no code for it. A kind this
-implementation does not check completes unsuccessfully. Checking changes no
+sign-in, answers with the [context document's](../context/) challenge in place
+of an entry, `{"challenge": {message, schema}}` (the contract's
+`ContextChallengeResult` carrying `ContextRequiredDetails`); a later call
+supplies the values as `context`. That answer is the check's own output, not
+an unsuccessful completion. When a check is reached through a binding,
+`CONTEXT_REQUIRED` from that invocation means only that the service performing
+the check needs context of its own. An entry the kind rejects
+is answered too, in place of an entry, with `{"rejection": {code, message}}`
+(the contract's `CheckRejection`): a code the kind or the implementation
+defines, for which this interface owns none, and a message a person can read,
+which an application shows as text. A check's "no" is its answer, so a
+rejection is output, not an unsuccessful completion. A kind this implementation
+does not check completes unsuccessfully: the check could not be performed. Checking changes no
 document and performs none of the source's operations.
 
 ## Walkthrough: text tools
@@ -174,7 +180,10 @@ chosen branch's members without knowing what any of them mean.
 `checkSource.examples.openapiFetch` shows the fetch form completed into the
 embedded form, the URL not kept; `checkSource.examples.openapiReference` shows
 the reference form returned as it is, with a description derived from what the
-check read at the origin. That this kind treats an embedded document as the
+check read at the origin. `checkSource.examples.rejectedEntry` shows an origin
+that serves no OpenAPI description answered with a rejection, and
+`checkSource.examples.contextChallenge` a description behind sign-in answered
+with a challenge. That this kind treats an embedded document as the
 source and never re-fetches it is the kind's definition, stated in its
 description; another kind may define its data differently.
 

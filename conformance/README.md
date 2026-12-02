@@ -1,6 +1,6 @@
 # Interfaces Conformance Corpus
 
-Portable test fixtures for the **published contracts' and profiles'** portable, offline-decidable rules. The corpus currently covers kind descriptions, operation-invoker binding resolution, runtime interface composition, source-puller reports, context challenges, and schema-comparison semantics.
+Portable test fixtures for the **published contracts' and profiles'** portable, offline-decidable rules. The corpus currently covers kind descriptions, operation-invoker binding resolution, source-puller reports, context challenges, and schema-comparison semantics.
 
 The corpus is reference material. Interface examples illustrate published value
 shapes and capability meanings, not required internal implementations or recovery
@@ -13,9 +13,8 @@ Passing examples is not proof of a producer's behavioral claims.
 |---|---|
 | kind-descriptor: listing, description and check shapes (`supports` as operation keys, the two data schemas, the check disclosure, the completed source entry) | **Shape examples** (`kind-descriptor/`); descriptions' schemas compile, and a check's output names the checked kind. |
 | operation-invoker: binding resolution (explicit choice, ordered `selection`, sole-candidate inference, ambiguity refusal, candidate-set formation) | **Complete** (`selection/`, one file per rule-cluster). |
-| SDK reference runtime composition policy: correspondence, tri-state contract evidence, hard binding-spec constraints, provider election, and realization ambiguity | **Initial portable decision corpus** (`composition/cases.json`); no maintained implementation executes it at present. |
 | source-puller: additions, report shapes (added entries and what they use, reuse, existing-entry status and change class, omissions), permitted variation and the complete-pull condition | **Shape examples** (`pull-report/`); no prescribed SDK checker or recovery policy. |
-| context document: the challenge shape (`message` and `schema`, nothing else), valid and invalid challenges | **Shape examples** (`context/`); the adopting contracts' copies of the challenge schema are checked against `context/challenge.schema.json`. |
+| context document: the challenge shape (`message` and `schema`, nothing else), valid and invalid challenges | **Shape examples** (`context/`); the adopting contracts' copies of the challenge schema and of the context object are checked against `context/challenge.schema.json` and `context/context.schema.json`. |
 | schema-comparison profile: normalization, the profile boundary (fail-closed keywords, annotations, boolean forms), directional subsumption, suppression, exact values | Legacy cases plus the required JSON-text exact-value pack in `comparison/`. Whole-profile implementation qualification requires both packs against the identified implementation revision. |
 | operation-invoker / binding-invoker: frame message shapes and exchange meanings | Schema controls here; buffer, cancellation-race and malformed-input policies are tested by implementations. |
 | delegate-manager: role-scoped by-value admission and management transcript | **Initial fixture definitions** (`delegate-manager/`); artifact checks validate structure, not a runtime implementation. |
@@ -30,10 +29,12 @@ their operations by key (including a kind supported for invocation only and a
 kind performed nothing under), descriptions with both data schemas and with
 neither, a check that executes and one that only reads, a check completing
 the fetch form of an illustrative kind into its embedded form, a check carrying
-context, and malformed shapes (a listing without `supports`, a description
-without its text, a check disclosure without `executes`, an input with an
-extra member, an output without its kind). The repository validates each
-input and output against the contract, compiles every data schema a
+context, a check answering with a challenge or a rejection in place of an
+entry, and malformed shapes (a listing without `supports`, a description
+without its text, a check disclosure without `executes`, an input with an extra
+member, an output without its kind, a challenge answer that is also an entry, a
+rejection without its message). The repository validates
+each input and output against the contract, compiles every data schema a
 description carries, and asserts that a described or checked entry names the
 kind that was asked about. The fixture kinds are illustrative.
 
@@ -43,7 +44,9 @@ kind that was asked about. The fixture kinds are illustrative.
 of the [context document's](../context/) challenge: `message` and `schema`,
 nothing else. Each adopting contract carries the same shape as
 `ContextRequiredDetails`; the OpenBindings alignment check compares the copies with
-this file. [`context/cases.json`](context/cases.json), validated by
+this file. [`context/context.schema.json`](context/context.schema.json) is the
+shape of the context object, which each adopting contract carries as `Context`
+and the same check compares. [`context/cases.json`](context/cases.json), validated by
 [`context/fixture.schema.json`](context/fixture.schema.json), holds valid
 challenges (alternatives with the `oauth2` annotation, one secret, a
 configuration value, values needed together, an approval) and invalid ones (a
@@ -60,7 +63,7 @@ Covers the operation-invoker contract's selection rules: its README's "Resolves 
 - **Automatic resolution**: a sole invocable candidate is selected; several are refused without consulting preference, deprecation, or ordering metadata (`automatic-resolution.json`).
 - **Ordered caller choice**: `selection` selects its first invocable listed binding; a listed key that names no binding of the operation, or a list with no invocable entry, is `ERR_BINDING_NOT_FOUND`, never a fallback (`override-selection.json`).
 - **Explicit `binding` key**: bypasses other resolution; unknown key is an error (`explicit-binding.json`).
-- **Failure**: no invocable binding uses `ERR_BINDING_NOT_FOUND`; ambiguity uses `ERR_BINDING_SELECTION_REQUIRED`.
+- **Failure**: no invocable binding uses `ERR_BINDING_NOT_FOUND`; ambiguity uses `ERR_BINDING_SELECTION_REQUIRED`, whose data lists the candidates.
 
 ### Fixture file format
 
@@ -90,7 +93,7 @@ Field semantics:
 - `supported`: the notional invoker's supported set: the exact kinds it can act on, natively or via a delegate. The fixtures use illustrative `example.*` kinds (`example.openapi@1`, `example.grpc@1`, `example.usage@1`); an unsupported kind is one a source in the document carries that is absent from this set.
 - `selection` (optional): the invocation input's ordered `selection`, a nonempty list of binding keys. Every key must name one of the operation's bindings; the first invocable one wins; a list with no invocable entry is an error, never a fallback. Never present together with `binding`.
 - `binding` (optional): the explicit binding key, the wire contract's binding-addressed form. On the wire `operation` and `binding` are mutually exclusive (the operation is *derived* from an explicit binding); the fixture carries the derived operation key alongside so operation-keyed native APIs can drive the same scenario, with the invariant `document.bindings[binding].operation` = the resolved operation (vacuous for unknown-key fixtures).
-- `expected`: either `{ "binding": "<key>" }` or `{ "error": true, "kind": "unknown-binding" | "no-candidate" | "ambiguous" }`. `unknown-binding` is a named key (explicit or listed) that names no binding of the operation; `no-candidate` is no invocable binding among those allowed. Both use `ERR_BINDING_NOT_FOUND`; ambiguity uses `ERR_BINDING_SELECTION_REQUIRED`.
+- `expected`: either `{ "binding": "<key>" }`, the key the invocation's first frame and the preflight result name, or `{ "error": true, "kind": "unknown-binding" | "no-candidate" | "ambiguous" }`. `unknown-binding` is a named key (explicit or listed) that names no binding of the operation; `no-candidate` is no invocable binding among those allowed. Both use `ERR_BINDING_NOT_FOUND`; ambiguity uses `ERR_BINDING_SELECTION_REQUIRED`, and an `ambiguous` case also carries `candidates`, the binding keys that error's data lists, compared as a set. The repository checks that they are the operation's bindings whose sources' kinds are in `supported`.
 
 ### Determinism claim
 
@@ -133,27 +136,6 @@ The previous 26 SDK checker cases remain in the Rust SDK as
 dependency correspondence and operation path checks are SDK policy regressions,
 not requirements of this interface.
 
-## Runtime composition (`composition/`)
-
-[`composition/cases.json`](composition/cases.json), validated by
-[`composition/fixture.schema.json`](composition/fixture.schema.json), pins the
-observable decisions of `openbindings.reference-composition@1`. Each case
-contains a complete consumer OBI, application-owned provider registrations,
-the kinds each provider's runtime supports, one dependency
-key, and the expected route-to-one status. Available cases additionally pin the
-provider and binding identity; ambiguous cases pin the provider-versus-
-realization stage; unavailable cases pin ordered stable assessment codes.
-
-A name or alias correspondence is the provider's compatibility claim (OpenBindings §5.1 calls it the correspondence claim). The policy sets a
-candidate aside only when the comparison profile returns incompatible under its stated vacuity
-exception (`contract_incompatible`); an indeterminate comparison result leaves
-the claim standing, so there is no indeterminate composition state and the
-profile's evidence rides the resolved route for inspection.
-
-The corpus identifies the policy it pins (`policyId`), so third-party policies
-stay free to make different, explicitly identified decisions. No maintained
-implementation executes these cases at present.
-
 ## Schema comparison (`comparison/`)
 
 This suite assesses **comparison-profile conformance** independently of
@@ -181,8 +163,10 @@ profile capability, not passing outside-keyword cases. Runtime gaps remain
 real test failures; do not skip or round fixtures to obtain a green gate.
 `reason` assertions are the maintained Rust SDK's extra diagnostic alignment bar;
 `leftUnionConstOrder` exercises the profile's authored traversal order.
-Normalization errors (reference cycles and resolution failures) are distinct
-from the three comparison verdicts; an unsatisfiable merge is not an error.
+Normalization errors (resolution failures, and reference cycles in identical
+mode) are distinct from the three comparison verdicts. In `subsume` mode a
+reference cycle is indeterminate where the comparison reaches it, and an
+unsatisfiable merge is not an error.
 
 Covers the [schema-comparison profile](../schema-comparison/) (identifier `OB-2020-12`, version 0.1): normalization, the profile boundary, directional subsumption, and suppression. Unlike `selection/`, this corpus is **manifest-indexed**: harnesses iterate [`comparison/manifest.json`](comparison/manifest.json), never the directory.
 
@@ -221,11 +205,11 @@ Field semantics:
 - `verdict` / `expected.summary.verdict`: the outcome a conforming implementation must reach; the two must agree (harnesses check this).
 - `findings`: informative labels for the deciding rule families (`type`, `enum`, `outside-profile`, ...); harnesses assert verdicts, not findings.
 
-Fixture categories, one directory per family: `profile/` (the profile boundary: fail-closed keywords, annotations, extensions, boolean `false`), `structural/` (normalization equivalence via identical mode; operation pairing, removal, verdict collapse), `subsumption/` (the directional input/output rules), `suppression/` (situations where the profile deliberately reports no finding).
+Fixture categories, one directory per family: `profile/` (the profile boundary: fail-closed keywords, annotations, extensions, boolean `false`, reference cycles), `structural/` (normalization equivalence via identical mode; operation pairing, removal, verdict collapse), `subsumption/` (the directional input/output rules), `suppression/` (situations where the profile deliberately reports no finding).
 
 Two schemas validate the corpus in CI: [`comparison/manifest.schema.json`](comparison/manifest.schema.json) and [`comparison/fixture.schema.json`](comparison/fixture.schema.json); embedded documents are additionally validated against the OBI meta-schema and their schemas against the JSON Schema 2020-12 meta-schemas, as OBI-10 requires, and manifest/fixture verdict agreement plus path completeness are checked.
 
-One known format limit: fixture format 1.0 expresses exactly three verdicts (`compatible`, `incompatible`, `indeterminate`), so the profile's **normalization error** outcome (a reference cycle or a resolution failure, which per the profile is neither a compatible nor an incompatible verdict) is not expressible in the manifest fixture format. That lane is pinned by the Rust SDK's `openbindings-schema-comparison` tests; a fixture-format bump adding an error verdict is deferred until a second error-semantics rule needs it. An unsatisfiable `allOf` merge is not an error: it normalizes to `{"not": {}}` and has a verdict.
+One known format limit: fixture format 1.0 expresses exactly three verdicts (`compatible`, `incompatible`, `indeterminate`), so the profile's **normalization error** outcome (a resolution failure, or a reference cycle in identical mode, which per the profile is neither a compatible nor an incompatible verdict) is not expressible in the manifest fixture format. That lane is pinned by the Rust SDK's `openbindings-schema-comparison` tests; a fixture-format bump adding an error verdict is deferred until a second error-semantics rule needs it. A reference cycle in `subsume` mode has a verdict, indeterminate where the comparison reaches it, and the `profile/reference-cycle-*` fixtures pin it. An unsatisfiable `allOf` merge is not an error: it normalizes to `{"not": {}}` and has a verdict.
 
 Supplemental [external-resource cases](comparison/external-resources.md) record externally supplied schema resources and documents handed to comparison that are not OBI documents. The manifest fixture format has no supplied-resource carrier and embeds only OBI documents; these prose cases are not manifest entries.
 

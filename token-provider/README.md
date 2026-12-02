@@ -4,7 +4,7 @@ Operations that produce, examine, and end short-lived bearer tokens: `mint`
 exchanges a credential for a new short-lived token, `refresh` exchanges a
 refresh token for its successor, `introspect` describes a token, and
 `revoke` ends one. The contract is flow- and protocol-universal — an OAuth
-token endpoint, a secrets vault, a cloud CLI, and a venue's token service
+token endpoint, a secrets vault, a cloud CLI, and a platform's token service
 can all carry these names — and deliberately kind-specific: it produces
 bearer tokens only, permanently (see Evolution).
 

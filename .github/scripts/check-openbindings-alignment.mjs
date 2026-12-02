@@ -125,6 +125,35 @@ for (const addressedByOperation of [false, true]) {
   }
 }
 
+// A choice still needed lists the candidates; the selection corpus pins
+// which they are, as a set: the operation's bindings whose sources' kinds the
+// notional invoker supports.
+{
+  const selectionRequired = compile(operationInvoker, operationInvoker.schemas.BindingSelectionRequiredDetails);
+  accepts(selectionRequired, { candidates: ['a', 'b'] });
+  for (const value of [{}, { candidates: [] }, { candidates: ['a'] }, { candidates: ['a', ''] }, { candidates: 'a' }]) {
+    accepts(selectionRequired, value, false);
+  }
+  let ambiguousCases = 0;
+  for (const file of readdirSync(resolve(root, 'conformance/selection'))) {
+    if (!file.endsWith('.json') || file === 'fixture.schema.json') continue;
+    for (const test of read(`conformance/selection/${file}`).tests) {
+      if (test.expected.kind !== 'ambiguous') continue;
+      const operations = test.document.operations;
+      const key = Object.hasOwn(operations, test.operation)
+        ? test.operation
+        : Object.keys(operations).find((name) => (operations[name].aliases ?? []).includes(test.operation));
+      const invocable = Object.entries(test.document.bindings ?? {})
+        .filter(([, binding]) => binding.operation === key && test.supported.includes(test.document.sources[binding.source].kind))
+        .map(([name]) => name);
+      assert.deepEqual([...test.expected.candidates].sort(), invocable.sort(), `${file}: ${test.description}: candidates are the invocable bindings`);
+      accepts(selectionRequired, { candidates: test.expected.candidates });
+      ambiguousCases++;
+    }
+  }
+  assert(ambiguousCases > 0, 'no ambiguous selection cases checked');
+}
+
 // Examples are operation values, not required implementation traces. Check
 // the same public schemas a reader uses, including the OBI values they carry.
 let exampleValues = 0;
@@ -166,8 +195,12 @@ for (const [role, prefix, request] of [
   accepts(challenge, details);
   accepts(challenge, { message: 'm', schema: {} });
   accepts(challenge, { message: 'm', schema: { oneOf: [{ title: 'A', type: 'object' }, { title: 'B', type: 'object' }] } });
-  accepts(preflight, null);
-  accepts(preflight, details);
+  // A binding preflight answers with the challenge or null; an operation
+  // preflight also names the binding it selected, beside that answer.
+  const selecting = role === 'operation-invoker';
+  const preflightOf = (answer) => (selecting ? { binding: 'b', challenge: answer } : answer);
+  accepts(preflight, preflightOf(null));
+  accepts(preflight, preflightOf(details));
   for (const value of [
     null, {}, { message: 'm' }, { schema: {} }, { message: '', schema: {} }, { message: null, schema: {} },
     { message: 'm', schema: true }, { message: 'm', schema: null }, { message: 'm', schema: [] }, { message: 'm', schema: 'string' },
@@ -176,7 +209,15 @@ for (const [role, prefix, request] of [
     { target: '', alternatives: [{ requirements: [{ type: 'auth.bearer' }] }] },
   ]) {
     accepts(challenge, value, false);
-    if (value !== null) accepts(preflight, value, false);
+    if (value !== null) accepts(preflight, preflightOf(value), false);
+  }
+  if (selecting) {
+    for (const value of [null, details, { challenge: null }, { binding: 'b' }, { binding: '', challenge: null }, { binding: null, challenge: null }]) {
+      accepts(preflight, value, false);
+    }
+    accepts(preflight, { binding: 'b', challenge: null, 'x-note': 'an implementation extension' });
+  } else {
+    accepts(preflight, { binding: 'b', challenge: null }, false);
   }
   accepts(failure, { code: 'example.application-failure' });
   for (const data of [null, false, 0, '', [], { application: 'value' }]) {
@@ -198,24 +239,39 @@ for (const [role, prefix, request] of [
   ]) {
     accepts(outputFrame, frame);
     accepts(outputFrame, { ...frame, extra: true }, false);
+    // Only the operation invoker selects, so only its frames name a binding.
+    accepts(outputFrame, { ...frame, binding: 'b' }, selecting);
+    accepts(outputFrame, { ...frame, binding: '' }, false);
   }
   for (const frame of [null, [], {}, { kind: 'unknown' }, { kind: 'output' }, { kind: 'complete', value: null }, { kind: 'error' }, { kind: 'error', error: { code: '' } }]) {
     accepts(outputFrame, frame, false);
   }
 }
 
-// The challenge is written once, in the context document's corpus; each
-// adopting contract carries an identical copy. A contract adopts the context
-// document when its operations or schemas name CONTEXT_REQUIRED.
+// The challenge and the context object are written once, in the context
+// document's corpus; each adopting contract carries identical copies, the
+// context object under the one name Context. A contract adopts the context
+// document when it carries either shape or names CONTEXT_REQUIRED.
 {
-  const { $schema: _dialect, $id: _id, title: _title, ...canonical } = read('conformance/context/challenge.schema.json');
+  const canonicalOf = (file) => {
+    const { $schema: _dialect, $id: _id, title: _title, ...canonical } = read(file);
+    return canonical;
+  };
+  const canonical = canonicalOf('conformance/context/challenge.schema.json');
+  const canonicalContext = canonicalOf('conformance/context/context.schema.json');
   const adopters = [...contracts].filter(([, document]) =>
-    JSON.stringify([document.operations, document.schemas ?? {}]).includes('CONTEXT_REQUIRED'));
+    Object.hasOwn(document.schemas ?? {}, 'ContextRequiredDetails')
+    || Object.hasOwn(document.schemas ?? {}, 'Context')
+    || JSON.stringify([document.operations, document.schemas ?? {}]).includes('CONTEXT_REQUIRED'));
   for (const role of ['binding-invoker', 'operation-invoker', 'source-puller', 'kind-descriptor']) {
     assert(adopters.some(([name]) => name === role), `${role}: adopts the context document`);
   }
   for (const [role, document] of adopters) {
     assert.deepEqual(document.schemas?.ContextRequiredDetails, canonical, `${role}: ContextRequiredDetails equals conformance/context/challenge.schema.json`);
+    assert.deepEqual(document.schemas?.Context, canonicalContext, `${role}: Context equals conformance/context/context.schema.json`);
+    for (const name of Object.keys(document.schemas ?? {})) {
+      assert(name === 'Context' || !/Context$/.test(name), `${role}: the context object is named Context, not ${name}`);
+    }
   }
   const challenge = compile(invoker, invoker.schemas.ContextRequiredDetails);
   let challengeCases = 0;
@@ -250,7 +306,11 @@ function checkDescription(input, output, label) {
     if (Object.hasOwn(output, side)) ajv.compile(output[side]);
   }
 }
+// A check answers with the entry the kind stands behind, or with a rejection
+// or a challenge asking for context, each the check's own output.
+const answersWithoutEntry = (output) => Object.hasOwn(output, 'challenge') || Object.hasOwn(output, 'rejection');
 function checkCheckedEntry(input, output, label) {
+  if (answersWithoutEntry(output)) return;
   assert.equal(output.kind, input.kind, `${label}: the checked entry names the kind asked about`);
   const carrier = { openbindings: '0.2.0', operations: {}, sources: { checked: output } };
   assert(validateOpenBindings(carrier), `${label}: the checked entry is an OpenBindings sources entry: ${JSON.stringify(validateOpenBindings.errors)}`);
@@ -287,6 +347,18 @@ function checkCheckedEntry(input, output, label) {
   accepts(checkInput, { kind: 'k', data: null });
   accepts(checkInput, { kind: 'k', data: { origin: 'https://example.com' }, context: {} });
   for (const value of [{}, { kind: '' }, { data: {} }, { kind: 'k', context: null }, { kind: 'k', source: {} }]) accepts(checkInput, value, false);
+  const checkOutput = validators.checkSource.output;
+  const askFor = { message: 'A token is needed.', schema: { type: 'object', properties: { accessToken: { type: 'string', writeOnly: true } }, required: ['accessToken'] } };
+  accepts(checkOutput, { kind: 'k' });
+  accepts(checkOutput, { challenge: askFor });
+  const rejected = { code: 'example.rejected', message: 'The kind will not stand behind this entry.' };
+  accepts(checkOutput, { rejection: rejected });
+  accepts(checkOutput, { rejection: { ...rejected, details: { at: '/info' } } });
+  for (const value of [
+    { kind: 'k', challenge: askFor }, { challenge: { message: 'm' } }, { challenge: null }, {},
+    { kind: 'k', rejection: rejected }, { rejection: rejected, challenge: askFor },
+    { rejection: { code: 'c' } }, { rejection: { message: 'm' } }, { rejection: { code: '', message: 'm' } }, { rejection: null },
+  ]) accepts(checkOutput, value, false);
 }
 
 const reportSchema = compile(puller, puller.schemas.PullReport);
@@ -465,11 +537,18 @@ assert(reportCases > 0, 'no pull report cases checked');
 const pull = puller.operations['openbindings.source-puller.pullSource'];
 const pullInput = compile(puller, pull.input);
 const pullResult = compile(puller, pull.output);
-// The examples' descriptions say which results are complete pulls.
+// The examples' descriptions say which results are complete pulls. A pull
+// that needs context answers with a challenge, its own output, instead.
 const exampleComplete = { textTools: true, partialTextTools: false, existingTextTools: true, staleTextTools: true, reusedTextTools: true };
+const exampleChallenges = ['contextChallenge'];
 for (const [name, example] of Object.entries(pull.examples)) {
   accepts(pullInput, example.input);
   accepts(pullResult, example.output);
+  if (Object.hasOwn(example.output, 'challenge')) {
+    assert(exampleChallenges.includes(name), `${name}: no recorded challenge`);
+    assert(has(example.input.interface.sources, example.input.source), `${name}: source names a sources entry`);
+    continue;
+  }
   const { interface: document, source } = example.input;
   const { additions, report } = example.output;
   assert(has(document.sources, source), `${name}: source names a sources entry`);
@@ -499,7 +578,13 @@ for (const request of [
 ]) accepts(pullInput, request, false);
 const bare = { exhaustive: true, added: [] };
 accepts(pullResult, { additions: {}, report: bare });
-for (const result of [{ additions: {} }, { report: bare }, { additions: [], report: bare }]) {
+const pullChallenge = { message: 'The description needs an access token.', schema: { type: 'object', properties: { accessToken: { type: 'string', writeOnly: true } }, required: ['accessToken'] } };
+accepts(pullResult, { challenge: pullChallenge });
+for (const result of [
+  { additions: {} }, { report: bare }, { additions: [], report: bare },
+  { additions: {}, report: bare, challenge: pullChallenge },
+  { challenge: { message: 'm' } }, { challenge: null }, {},
+]) {
   accepts(pullResult, result, false);
 }
 // Report shape controls.

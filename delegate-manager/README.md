@@ -1,6 +1,6 @@
 # Delegate Manager
 
-Pre-launch working draft, version `0.1.0`, targeting OpenBindings `0.2.0`.
+Pre-launch working draft, version `0.1`, targeting OpenBindings `0.2.0`.
 The unbound interface is [0.1.json](0.1.json). This replaces the earlier public
 pre-launch location-based draft; it is a breaking design change, not evidence
 that existing implementations already conform.

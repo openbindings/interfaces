@@ -95,7 +95,7 @@ function preferenceMapIsWellFormed(value, roles) {
 
 check('complete draft conforms to the OpenBindings document schema', () => valid(validateOBI, document));
 check('first-version label, with independent OpenBindings version', () => {
-  assert.equal(document.version, '0.1.0');
+  assert.equal(document.version, '0.1');
   assert.equal(document.openbindings, '0.2.0');
 });
 check('exact five-operation surface', () => assert.deepEqual(

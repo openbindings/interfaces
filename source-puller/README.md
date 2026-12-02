@@ -35,10 +35,19 @@ version. `source` is the key of the `sources` entry to pull; a key that names no
 `context` carries values the source's kind needs to read the source, as the
 [context document](../context/) defines: an opaque object whose members a
 challenge described. A pull that cannot proceed without a value it was not
-given completes unsuccessfully with `CONTEXT_REQUIRED` and the challenge,
-`{message, schema}` (the contract's `ContextRequiredDetails`), as its data,
-exactly as an invocation would; a later call carries the values the schema
-described. A pull performs none of the
+given answers with that challenge in place of additions and a report:
+
+```json
+{"challenge": {"message": "The Admin API description needs an access token.", "schema": {"...": "..."}}}
+```
+
+The challenge is `{message, schema}` (the contract's `ContextRequiredDetails`,
+inside its `ContextChallengeResult`), and a later call carries the values the
+schema described as `context`. It is the pull's own answer, not an unsuccessful
+completion, because the source's context is part of the pull's input. When a
+pull is reached through a binding, `CONTEXT_REQUIRED` from that invocation
+means only that the service performing the pull needs context of its own,
+which the invocation's own `context` carries. A pull performs none of the
 source's operations and promises nothing about effects. Reading a source may
 still run what its data names, such as starting a server to list its tools; a
 kind whose pull does so says so in the [kind descriptor's](../kind-descriptor/)
@@ -60,7 +69,7 @@ as the kind defines. Only bindings naming the pulled source take part.
 
 ## Additions
 
-The result is `{additions, report}`. `additions` holds new `operations`,
+Unless the pull answers with a challenge, the result is `{additions, report}`. `additions` holds new `operations`,
 `schemas` and `bindings` entries; each map is optional. Every added key is new
 to the corresponding map of the input document, and every added operation key
 is also new to its operation identifier namespace, which holds operation keys
@@ -580,6 +589,15 @@ Had the offered `repeat` differed in shape, the entry would instead be
 `omitted` as a `conflict`, and the author would bind `text` to `repeat` by hand
 or add it under another key. The complete response appears in
 `pullSource.examples.reusedTextTools`.
+
+### A source behind sign-in
+
+Pulling a source whose description the kind can read only with an access
+token, such as
+`{"kind": "example.openapi@1", "data": {"origin": "https://admin.example.com/openapi.json"}}`,
+without context returns a challenge and nothing else. The caller acquires the
+token, then pulls again with `"context": {"accessToken": "..."}`. The complete response appears in
+`pullSource.examples.contextChallenge`.
 
 These are values exchanged with an implementation that adopts the operation.
 The published interface URL describes the operation; it is not an invocation

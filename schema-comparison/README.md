@@ -8,7 +8,7 @@ This is a **semantics profile**, not an operation contract: there is no versione
 
 **Draft alignment, 2026-09-08:** value equality and numeric ordering follow the exact JSON value model below, not a binary64 serialization. This amendment applies only to the existing pre-launch profile. Complete implementation qualification requires both the legacy cases and the exact-value pack; passing an older subset is not evidence of complete conformance to this amended draft. Exact SDK revisions and their qualification evidence are tracked by the OpenBindings project's candidate-cohort process, separately from this profile's authority.
 
-Profile conformance is available to any implementer, not only the OpenBindings Project. Assessment against this optional profile applies only to tools that claim it. Reports and test suites track conformance to OpenBindings, binding specifications and this comparison profile separately from the official SDKs' additional implementation-quality qualification. The profile does not promise value preservation through unrelated parsing, storage, invocation or transforms.
+Profile conformance is available to any implementer, not only the OpenBindings Project. Assessment against this optional profile applies only to tools that claim it. Reports and test suites track conformance to OpenBindings, binding specifications and this comparison profile separately from the maintained Rust SDK's additional implementation-quality qualification. The profile does not promise value preservation through unrelated parsing, storage, invocation or transforms.
 
 ## The question the profile answers
 

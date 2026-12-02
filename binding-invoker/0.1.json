@@ -1,7 +1,7 @@
 {
     "openbindings": "0.2.0",
     "name": "Binding Invoker",
-    "version": "0.1.0",
+    "version": "0.1",
     "description": "Invoke one named binding of a supplied OpenBindings interface document, read under the exact kind of the source the binding names. invokeBinding exchanges the described input and output frames; no native invocation handle is part of this interface. A kind may be defined in writing, privately or in code.\n\nThese operations are offered for voluntary adoption by name. Their schemas and descriptions identify the exchanged values and the capability they describe; they do not prescribe an SDK, internal algorithm, validation or recovery policy, or process architecture. Correspondence is an author claim, not verification of an implementation.\n\nThe source's kind gives the source's data and the binding's data their meaning. The invoker reads the binding's data, its source's data and whatever those refer to, as the kind defines, and nothing else on the kind's behalf. It selects no binding and validates no values. Data preserves absence versus JSON null. The open document schema is not a complete document-conformance check. Admission of malformed documents is implementation policy; it does not make those documents conformant.",
     "schemas": {
         "OpenBindingsInterface": {

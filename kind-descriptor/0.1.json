@@ -1,7 +1,7 @@
 {
     "openbindings": "0.2.0",
     "name": "Kind Descriptor",
-    "version": "0.1.0",
+    "version": "0.1",
     "description": "Describe the kinds an implementation reads: which kinds, for which operations, what each kind's source data and binding data look like, and whether a proposed source entry works under a kind. A kind may be defined in writing, privately or in code; the implementation that reads it is the authority on its shapes.\n\nThese operations are offered for voluntary adoption by name. Their schemas and descriptions identify the exchanged values and the capability they describe; they do not prescribe an SDK, internal algorithm, validation or recovery policy, or process architecture. Correspondence is an author claim, not verification of an implementation.\n\nA kind reads exactly two shapes, its source data and its binding data, and this interface asks it to read nothing else. What that data means, and what the kind consults to read it, is the kind's definition; this interface describes the shapes and says nothing about their meaning. Support is per operation: a kind is supported for the operations an implementation performs under it, named by their keys, and an implementation may read a kind for invocation without describing it at all. Source entries exchanged here are OpenBindings 0.2 values; the open carrier schemas are not complete document-conformance checks.",
     "schemas": {
         "KindSummary": {

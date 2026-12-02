@@ -1,7 +1,7 @@
 {
     "openbindings": "0.2.0",
     "name": "Delegate Manager",
-    "version": "0.1.0",
+    "version": "0.1",
     "description": "Advertise application-defined delegation roles, manage interfaces registered for those roles, and record role-scoped preferences. Each role carries the actual unbound interfaces an application accepts, as alternatives. A caller supplies an actual OpenBindings interface value and one or more roles; registration admits the interface for every requested role atomically. Registration identity is manager-local, not an identity or location of the interface. Higher preference expresses stronger caller preference within a role, not a mandatory selection algorithm. The application owns role-specific eligibility, configuration, selection, invocation, and lifecycle policy. This interface defines neither document retrieval, external interface discovery, nor a generic delegation execution protocol.",
     "schemas": {
         "OpenBindingsInterface": {

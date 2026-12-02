@@ -1,7 +1,7 @@
 {
     "openbindings": "0.2.0",
     "name": "Document Store",
-    "version": "0.1.0",
+    "version": "0.1",
     "description": "A generic store of named JSON documents: retrieve, store, and delete whole JSON objects by opaque key. \"Document\" is used in the document-database sense — any JSON object, keyed and stored whole; the store prescribes no schema for it and no key derivation. Callers (such as a binding invoker's runtime resolving CONTEXT_REQUIRED challenges) choose keys and document shapes by their own conventions; this contract only standardizes get/set/delete so independent stores are interchangeable.",
     "schemas": {
         "Document": {

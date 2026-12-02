@@ -1,7 +1,7 @@
 {
     "openbindings": "0.2.0",
     "name": "Operation Invoker",
-    "version": "0.1.0",
+    "version": "0.1",
     "description": "Invoke an operation or binding addressed by name in a supplied OpenBindings interface document. Caller selection identifies the intended binding; the operation's schemas describe the caller-facing values, and the kind of the selected binding's source gives the binding's data meaning.\n\nThese operations are offered for voluntary adoption by name. Their schemas and descriptions identify the exchanged values and the capability they describe; they do not prescribe an SDK, internal algorithm, validation or recovery policy, or process architecture. Correspondence is an author claim, not verification of an implementation.",
     "schemas": {
         "OpenBindingsInterface": {

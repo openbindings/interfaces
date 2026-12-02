@@ -1,7 +1,7 @@
 {
     "openbindings": "0.2.0",
     "name": "Token Provider",
-    "version": "0.1.0",
+    "version": "0.1",
     "description": "Operations that produce, examine, and end short-lived bearer tokens: exchange a credential for a new short-lived token (mint), exchange a refresh token for its successor (refresh), describe a token (introspect), or end one (revoke). The operations require nothing of the caller beyond their input values; what a manifestation additionally requires to perform them — authentication of its caller, configuration — is that manifestation's prerequisite, outside this contract, as for any operation. Scope is the non-interactive machine lane, and a produced token always applies by bearer presentation alone — interactive login, sender-constrained or non-bearer credentials, and acting on tokens without possessing them (by identifier, listing, administration) are all outside this contract. Providers are audience-bound — each provider's tokens work where that provider says they work, so carrying these operation names does not make two providers interchangeable; which provider a caller entrusts a credential or token to is caller configuration, established out of band, and callers MUST NOT give a credential or token to a provider they do not already trust to receive it.",
     "schemas": {
         "Token": {

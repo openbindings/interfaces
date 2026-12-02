@@ -28,12 +28,7 @@ Its transcript assumes no concurrent administrator. Concurrency, persistence,
 recovery, capacity limits and routing need implementation-specific tests, not a
 mock manager in this corpus.
 
-`legacy-location-draft.json` is the immutable previous public draft at interfaces
-commit `5970c6ebdcb8ea711c91b97752b80787ac045165`. It supports explicit old/new
-comparison; it is not the current manager or an active compatibility promise.
-
 Run `node delegate-manager/verification.mjs` from the repository root to check
-artifact schemas, embedded document structure, example shapes and the intended
-break against that old fixture. These checks do **not** execute admission,
+artifact schemas, embedded document structure and example shapes. These checks do **not** execute admission,
 mutation, invocation, or migrations. A runtime cannot claim conformance merely
 because the artifact checker passes.

@@ -171,11 +171,10 @@ kinds and implementations can use them without collision:
 `ERR_VALIDATION_FAILED` (operation-schema mismatch uses the narrower
 `ERR_OPERATION_VALIDATION_FAILED`).
 
-Everything else an implementation emits is tier-three by definition. The
-reference SDKs document their own conventions in their exported code lists
-(`openbindings-go/errcodes.go`, `openbindings-ts/packages/sdk/src/errcodes.ts`)
-— lifecycle misuse (`ERR_ALREADY_CONSUMED`, `ERR_INPUT_CLOSED`, …), source and
-transport diagnostics (`ERR_SOURCE_LOAD_FAILED`, `ERR_CONNECT_FAILED`, …),
+Everything else an implementation emits is tier-three by definition.
+Implementations document their own conventions, such as lifecycle misuse
+(`ERR_ALREADY_CONSUMED`, `ERR_INPUT_CLOSED`, …), source and transport
+diagnostics (`ERR_SOURCE_LOAD_FAILED`, `ERR_CONNECT_FAILED`, …),
 local runtime failure (`ERR_RUNTIME`), and extensions such as `ERR_TIMEOUT`.
 None of these is part of any contract here; an ordinary caller never needs to
 interpret them to observe unsuccessful completion, and community convergence

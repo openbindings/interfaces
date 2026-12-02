@@ -208,6 +208,35 @@
             ],
             "additionalProperties": true
         },
+        "CheckRejection": {
+            "type": "object",
+            "description": "A check's answer that the kind will not stand behind the proposed entry. It is the check's own output, not an unsuccessful completion.",
+            "properties": {
+                "rejection": {
+                    "type": "object",
+                    "description": "Why the kind rejects the entry.",
+                    "properties": {
+                        "code": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Machine-readable reason, as the kind or the implementation defines it. This interface owns no code for a rejection."
+                        },
+                        "message": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "Why the kind rejects the entry, in the kind's words, for a person to read. An application shows it as text."
+                        }
+                    },
+                    "required": [
+                        "code",
+                        "message"
+                    ]
+                }
+            },
+            "required": [
+                "rejection"
+            ]
+        },
         "ContextChallengeResult": {
             "type": "object",
             "description": "An answer asking for context: the operation could not reach what its input names without values the caller did not supply. challenge says why and what to supply, and the next call carries those values as its input's context. This is the operation's own output, not an unsuccessful completion. CONTEXT_REQUIRED from an invocation of the operation means instead that the service performing it needs context of its own, which that invocation carries as its context.",
@@ -421,7 +450,7 @@
             }
         },
         "openbindings.kind-descriptor.checkSource": {
-            "description": "Check a proposed source entry under its kind and return the entry the kind stands behind: the proposed data completed as the kind defines, for example fetched and embedded, defaults filled or normalized, with a description the kind derives from what it read. The output's kind equals the input's. An application records what the check returns; it never interprets the data itself. What the kind consults to check an entry, including anything outside the document that the data names, is the kind's definition, and describeKind's check member discloses it. A kind that needs values it was not given answers with ContextChallengeResult in place of an entry: its challenge is the context document's challenge (message and schema), and a later call supplies the values as context. That answer is the check's own output; CONTEXT_REQUIRED from an invocation of checkSource means only that the service performing the check needs context of its own. An entry the kind rejects completes unsuccessfully with a message a person can read and a code the kind or the implementation defines; this interface owns no code for it. A kind this implementation does not check completes unsuccessfully. Checking changes no document and performs none of the source's operations.",
+            "description": "Check a proposed source entry under its kind and return the entry the kind stands behind: the proposed data completed as the kind defines, for example fetched and embedded, defaults filled or normalized, with a description the kind derives from what it read. The output's kind equals the input's. An application records what the check returns; it never interprets the data itself. What the kind consults to check an entry, including anything outside the document that the data names, is the kind's definition, and describeKind's check member discloses it. A kind that needs values it was not given answers with ContextChallengeResult in place of an entry: its challenge is the context document's challenge (message and schema), and a later call supplies the values as context. That answer is the check's own output; CONTEXT_REQUIRED from an invocation of checkSource means only that the service performing the check needs context of its own. An entry the kind rejects is answered with CheckRejection in place of an entry, carrying a code the kind or the implementation defines and a message a person can read; this interface owns no code for it. A rejection is the check's answer, not an unsuccessful completion. A kind this implementation does not check completes unsuccessfully: the check could not be performed. Checking changes no document and performs none of the source's operations.",
             "input": {
                 "$ref": "#/schemas/CheckSourceInput"
             },
@@ -429,6 +458,9 @@
                 "oneOf": [
                     {
                         "$ref": "#/schemas/SourceEntry"
+                    },
+                    {
+                        "$ref": "#/schemas/CheckRejection"
                     },
                     {
                         "$ref": "#/schemas/ContextChallengeResult"
@@ -494,6 +526,21 @@
                             "origin": "https://api.example.com/openapi.json"
                         },
                         "description": "Example API 1.0.0"
+                    }
+                },
+                "rejectedEntry": {
+                    "description": "The reference form of the illustrative OpenAPI kind, naming a page that is not an OpenAPI description. The kind will not stand behind the entry, so the check answers with a rejection in place of an entry.",
+                    "input": {
+                        "kind": "example.openapi@1",
+                        "data": {
+                            "origin": "https://www.example.com/"
+                        }
+                    },
+                    "output": {
+                        "rejection": {
+                            "code": "example.not-openapi",
+                            "message": "The document at https://www.example.com/ is not an OpenAPI description."
+                        }
                     }
                 },
                 "contextChallenge": {

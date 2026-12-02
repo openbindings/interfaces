@@ -136,6 +136,19 @@ whether to compare it with a reference interface. An inability to establish
 compatibility is not evidence of incompatibility. Trust, admission and recovery
 remain consumer policy; carrying a name does not compel a consumer to invoke it.
 
+## Unsuccessful completion
+
+An operation in these contracts either answers or completes unsuccessfully. Its
+output schema describes every answer, an answer of "no" included: a check that
+rejects a proposed source entry returns the rejection, with a message a person
+can read, as ordinary output, and a pull or a check that needs context for its
+source returns the challenge the same way. Unsuccessful completion means the
+operation produced no answer. These contracts define no failure shape for it:
+how it is carried belongs to whatever realizes the operation, as the binding's
+kind defines, such as an exit status for a command or a status code for an HTTP
+service. Through the project's invokers it is an `error` frame carrying
+`InvocationError`, whose codes follow the registry below.
+
 ## Error-code registry
 
 This section is the single home for the ownership rule governing every code

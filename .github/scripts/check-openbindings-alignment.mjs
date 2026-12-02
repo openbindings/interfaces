@@ -306,9 +306,9 @@ function checkDescription(input, output, label) {
     if (Object.hasOwn(output, side)) ajv.compile(output[side]);
   }
 }
-// A check answers with the entry the kind stands behind, or with a challenge
-// asking for context, which is the check's own output.
-const answersWithoutEntry = (output) => Object.hasOwn(output, 'challenge');
+// A check answers with the entry the kind stands behind, or with a rejection
+// or a challenge asking for context, each the check's own output.
+const answersWithoutEntry = (output) => Object.hasOwn(output, 'challenge') || Object.hasOwn(output, 'rejection');
 function checkCheckedEntry(input, output, label) {
   if (answersWithoutEntry(output)) return;
   assert.equal(output.kind, input.kind, `${label}: the checked entry names the kind asked about`);
@@ -351,7 +351,14 @@ function checkCheckedEntry(input, output, label) {
   const askFor = { message: 'A token is needed.', schema: { type: 'object', properties: { accessToken: { type: 'string', writeOnly: true } }, required: ['accessToken'] } };
   accepts(checkOutput, { kind: 'k' });
   accepts(checkOutput, { challenge: askFor });
-  for (const value of [{ kind: 'k', challenge: askFor }, { challenge: { message: 'm' } }, { challenge: null }, {}]) accepts(checkOutput, value, false);
+  const rejected = { code: 'example.rejected', message: 'The kind will not stand behind this entry.' };
+  accepts(checkOutput, { rejection: rejected });
+  accepts(checkOutput, { rejection: { ...rejected, details: { at: '/info' } } });
+  for (const value of [
+    { kind: 'k', challenge: askFor }, { challenge: { message: 'm' } }, { challenge: null }, {},
+    { kind: 'k', rejection: rejected }, { rejection: rejected, challenge: askFor },
+    { rejection: { code: 'c' } }, { rejection: { message: 'm' } }, { rejection: { code: '', message: 'm' } }, { rejection: null },
+  ]) accepts(checkOutput, value, false);
 }
 
 const reportSchema = compile(puller, puller.schemas.PullReport);

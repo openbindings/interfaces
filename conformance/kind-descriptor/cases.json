@@ -401,6 +401,39 @@
       "schemaValid": false
     },
     {
+      "description": "A check that rejects the entry answers with the rejection in place of an entry",
+      "operation": "checkSource",
+      "input": {
+        "kind": "example.openapi@1",
+        "data": {
+          "origin": "https://www.example.com/"
+        }
+      },
+      "output": {
+        "rejection": {
+          "code": "example.not-openapi",
+          "message": "The document at https://www.example.com/ is not an OpenAPI description."
+        }
+      },
+      "schemaValid": true
+    },
+    {
+      "description": "A rejection carries a message a person can read",
+      "operation": "checkSource",
+      "input": {
+        "kind": "example.openapi@1",
+        "data": {
+          "origin": "https://www.example.com/"
+        }
+      },
+      "output": {
+        "rejection": {
+          "code": "example.not-openapi"
+        }
+      },
+      "schemaValid": false
+    },
+    {
       "description": "A check input carries nothing beyond kind, data and context",
       "operation": "checkSource",
       "input": {

@@ -125,6 +125,35 @@ for (const addressedByOperation of [false, true]) {
   }
 }
 
+// A choice still needed lists the candidates; the selection corpus pins
+// which they are, as a set: the operation's bindings whose sources' kinds the
+// notional invoker supports.
+{
+  const selectionRequired = compile(operationInvoker, operationInvoker.schemas.BindingSelectionRequiredDetails);
+  accepts(selectionRequired, { candidates: ['a', 'b'] });
+  for (const value of [{}, { candidates: [] }, { candidates: ['a'] }, { candidates: ['a', ''] }, { candidates: 'a' }]) {
+    accepts(selectionRequired, value, false);
+  }
+  let ambiguousCases = 0;
+  for (const file of readdirSync(resolve(root, 'conformance/selection'))) {
+    if (!file.endsWith('.json') || file === 'fixture.schema.json') continue;
+    for (const test of read(`conformance/selection/${file}`).tests) {
+      if (test.expected.kind !== 'ambiguous') continue;
+      const operations = test.document.operations;
+      const key = Object.hasOwn(operations, test.operation)
+        ? test.operation
+        : Object.keys(operations).find((name) => (operations[name].aliases ?? []).includes(test.operation));
+      const invocable = Object.entries(test.document.bindings ?? {})
+        .filter(([, binding]) => binding.operation === key && test.supported.includes(test.document.sources[binding.source].kind))
+        .map(([name]) => name);
+      assert.deepEqual([...test.expected.candidates].sort(), invocable.sort(), `${file}: ${test.description}: candidates are the invocable bindings`);
+      accepts(selectionRequired, { candidates: test.expected.candidates });
+      ambiguousCases++;
+    }
+  }
+  assert(ambiguousCases > 0, 'no ambiguous selection cases checked');
+}
+
 // Examples are operation values, not required implementation traces. Check
 // the same public schemas a reader uses, including the OBI values they carry.
 let exampleValues = 0;
@@ -166,8 +195,12 @@ for (const [role, prefix, request] of [
   accepts(challenge, details);
   accepts(challenge, { message: 'm', schema: {} });
   accepts(challenge, { message: 'm', schema: { oneOf: [{ title: 'A', type: 'object' }, { title: 'B', type: 'object' }] } });
-  accepts(preflight, null);
-  accepts(preflight, details);
+  // A binding preflight answers with the challenge or null; an operation
+  // preflight also names the binding it selected, beside that answer.
+  const selecting = role === 'operation-invoker';
+  const preflightOf = (answer) => (selecting ? { binding: 'b', challenge: answer } : answer);
+  accepts(preflight, preflightOf(null));
+  accepts(preflight, preflightOf(details));
   for (const value of [
     null, {}, { message: 'm' }, { schema: {} }, { message: '', schema: {} }, { message: null, schema: {} },
     { message: 'm', schema: true }, { message: 'm', schema: null }, { message: 'm', schema: [] }, { message: 'm', schema: 'string' },
@@ -176,7 +209,15 @@ for (const [role, prefix, request] of [
     { target: '', alternatives: [{ requirements: [{ type: 'auth.bearer' }] }] },
   ]) {
     accepts(challenge, value, false);
-    if (value !== null) accepts(preflight, value, false);
+    if (value !== null) accepts(preflight, preflightOf(value), false);
+  }
+  if (selecting) {
+    for (const value of [null, details, { challenge: null }, { binding: 'b' }, { binding: '', challenge: null }, { binding: null, challenge: null }]) {
+      accepts(preflight, value, false);
+    }
+    accepts(preflight, { binding: 'b', challenge: null, 'x-note': 'an implementation extension' });
+  } else {
+    accepts(preflight, { binding: 'b', challenge: null }, false);
   }
   accepts(failure, { code: 'example.application-failure' });
   for (const data of [null, false, 0, '', [], { application: 'value' }]) {
@@ -198,6 +239,9 @@ for (const [role, prefix, request] of [
   ]) {
     accepts(outputFrame, frame);
     accepts(outputFrame, { ...frame, extra: true }, false);
+    // Only the operation invoker selects, so only its frames name a binding.
+    accepts(outputFrame, { ...frame, binding: 'b' }, selecting);
+    accepts(outputFrame, { ...frame, binding: '' }, false);
   }
   for (const frame of [null, [], {}, { kind: 'unknown' }, { kind: 'output' }, { kind: 'complete', value: null }, { kind: 'error' }, { kind: 'error', error: { code: '' } }]) {
     accepts(outputFrame, frame, false);

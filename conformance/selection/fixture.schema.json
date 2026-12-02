@@ -74,7 +74,7 @@
                   "binding": {
                     "type": "string",
                     "minLength": 1,
-                    "description": "The binding key selection resolves to."
+                    "description": "The binding key selection resolves to: the key the invocation's first frame and the preflight result name."
                   }
                 }
               },
@@ -90,8 +90,21 @@
                   "kind": {
                     "enum": ["unknown-binding", "no-candidate", "ambiguous"],
                     "description": "Which rule failed: 'unknown-binding' (an explicit or listed key that names no binding of the operation), 'no-candidate' (no invocable binding among those allowed), or 'ambiguous' (several invocable bindings and no caller choice)."
+                  },
+                  "candidates": {
+                    "type": "array",
+                    "items": { "type": "string", "minLength": 1 },
+                    "minItems": 2,
+                    "uniqueItems": true,
+                    "description": "For 'ambiguous' only, and required there: the binding keys ERR_BINDING_SELECTION_REQUIRED's data lists as candidates, compared as a set, since their order carries no preference."
                   }
-                }
+                },
+                "if": {
+                  "required": ["kind"],
+                  "properties": { "kind": { "const": "ambiguous" } }
+                },
+                "then": { "required": ["candidates"] },
+                "else": { "properties": { "candidates": false } }
               }
             ]
           }

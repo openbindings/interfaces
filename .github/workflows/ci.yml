@@ -59,6 +59,7 @@ jobs:
       - name: Validate context challenge fixtures
         run: |
           ajv compile -s conformance/context/challenge.schema.json --spec=draft2020
+          ajv compile -s conformance/context/context.schema.json --spec=draft2020
           ajv validate -s conformance/context/fixture.schema.json -d conformance/context/cases.json --spec=draft2020
 
       - name: Validate runtime composition fixtures

@@ -15,7 +15,7 @@ Passing examples is not proof of a producer's behavioral claims.
 | operation-invoker: binding resolution (explicit choice, ordered `selection`, sole-candidate inference, ambiguity refusal, candidate-set formation) | **Complete** (`selection/`, one file per rule-cluster). |
 | SDK reference runtime composition policy: correspondence, tri-state contract evidence, hard binding-spec constraints, provider election, and realization ambiguity | **Initial portable decision corpus** (`composition/cases.json`); no maintained implementation executes it at present. |
 | source-puller: additions, report shapes (added entries and what they use, reuse, existing-entry status and change class, omissions), permitted variation and the complete-pull condition | **Shape examples** (`pull-report/`); no prescribed SDK checker or recovery policy. |
-| context document: the challenge shape (`message` and `schema`, nothing else), valid and invalid challenges | **Shape examples** (`context/`); the adopting contracts' copies of the challenge schema are checked against `context/challenge.schema.json`. |
+| context document: the challenge shape (`message` and `schema`, nothing else), valid and invalid challenges | **Shape examples** (`context/`); the adopting contracts' copies of the challenge schema and of the context object are checked against `context/challenge.schema.json` and `context/context.schema.json`. |
 | schema-comparison profile: normalization, the profile boundary (fail-closed keywords, annotations, boolean forms), directional subsumption, suppression, exact values | Legacy cases plus the required JSON-text exact-value pack in `comparison/`. Whole-profile implementation qualification requires both packs against the identified implementation revision. |
 | operation-invoker / binding-invoker: frame message shapes and exchange meanings | Schema controls here; buffer, cancellation-race and malformed-input policies are tested by implementations. |
 | delegate-manager: role-scoped by-value admission and management transcript | **Initial fixture definitions** (`delegate-manager/`); artifact checks validate structure, not a runtime implementation. |
@@ -43,7 +43,9 @@ kind that was asked about. The fixture kinds are illustrative.
 of the [context document's](../context/) challenge: `message` and `schema`,
 nothing else. Each adopting contract carries the same shape as
 `ContextRequiredDetails`; the OpenBindings alignment check compares the copies with
-this file. [`context/cases.json`](context/cases.json), validated by
+this file. [`context/context.schema.json`](context/context.schema.json) is the
+shape of the context object, which each adopting contract carries as `Context`
+and the same check compares. [`context/cases.json`](context/cases.json), validated by
 [`context/fixture.schema.json`](context/fixture.schema.json), holds valid
 challenges (alternatives with the `oauth2` annotation, one secret, a
 configuration value, values needed together, an approval) and invalid ones (a

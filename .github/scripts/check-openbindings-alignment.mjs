@@ -204,18 +204,30 @@ for (const [role, prefix, request] of [
   }
 }
 
-// The challenge is written once, in the context document's corpus; each
-// adopting contract carries an identical copy. A contract adopts the context
-// document when its operations or schemas name CONTEXT_REQUIRED.
+// The challenge and the context object are written once, in the context
+// document's corpus; each adopting contract carries identical copies, the
+// context object under the one name Context. A contract adopts the context
+// document when it carries either shape or names CONTEXT_REQUIRED.
 {
-  const { $schema: _dialect, $id: _id, title: _title, ...canonical } = read('conformance/context/challenge.schema.json');
+  const canonicalOf = (file) => {
+    const { $schema: _dialect, $id: _id, title: _title, ...canonical } = read(file);
+    return canonical;
+  };
+  const canonical = canonicalOf('conformance/context/challenge.schema.json');
+  const canonicalContext = canonicalOf('conformance/context/context.schema.json');
   const adopters = [...contracts].filter(([, document]) =>
-    JSON.stringify([document.operations, document.schemas ?? {}]).includes('CONTEXT_REQUIRED'));
+    Object.hasOwn(document.schemas ?? {}, 'ContextRequiredDetails')
+    || Object.hasOwn(document.schemas ?? {}, 'Context')
+    || JSON.stringify([document.operations, document.schemas ?? {}]).includes('CONTEXT_REQUIRED'));
   for (const role of ['binding-invoker', 'operation-invoker', 'source-puller', 'kind-descriptor']) {
     assert(adopters.some(([name]) => name === role), `${role}: adopts the context document`);
   }
   for (const [role, document] of adopters) {
     assert.deepEqual(document.schemas?.ContextRequiredDetails, canonical, `${role}: ContextRequiredDetails equals conformance/context/challenge.schema.json`);
+    assert.deepEqual(document.schemas?.Context, canonicalContext, `${role}: Context equals conformance/context/context.schema.json`);
+    for (const name of Object.keys(document.schemas ?? {})) {
+      assert(name === 'Context' || !/Context$/.test(name), `${role}: the context object is named Context, not ${name}`);
+    }
   }
   const challenge = compile(invoker, invoker.schemas.ContextRequiredDetails);
   let challengeCases = 0;

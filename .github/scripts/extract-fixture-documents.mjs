@@ -40,10 +40,6 @@ for (const entry of read('conformance/comparison/manifest.json').files) {
   const fixture = read(`conformance/comparison/${entry.path}`);
   for (const side of ['left', 'right']) save(`comparison-${side}`, fixture[side]);
 }
-for (const test of read('conformance/composition/cases.json').cases) {
-  save('composition-consumer', test.consumer);
-  for (const provider of test.providers) save('composition-provider', provider.interface);
-}
 for (const test of read('conformance/delegate-manager/admission.json').cases) {
   save('admission-provider', test.interface);
   for (const role of test.roles) {

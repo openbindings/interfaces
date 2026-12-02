@@ -1,6 +1,6 @@
 # Interfaces Conformance Corpus
 
-Portable test fixtures for the **published contracts' and profiles'** portable, offline-decidable rules. The corpus currently covers kind descriptions, operation-invoker binding resolution, runtime interface composition, source-puller reports, context challenges, and schema-comparison semantics.
+Portable test fixtures for the **published contracts' and profiles'** portable, offline-decidable rules. The corpus currently covers kind descriptions, operation-invoker binding resolution, source-puller reports, context challenges, and schema-comparison semantics.
 
 The corpus is reference material. Interface examples illustrate published value
 shapes and capability meanings, not required internal implementations or recovery
@@ -13,7 +13,6 @@ Passing examples is not proof of a producer's behavioral claims.
 |---|---|
 | kind-descriptor: listing, description and check shapes (`supports` as operation keys, the two data schemas, the check disclosure, the completed source entry) | **Shape examples** (`kind-descriptor/`); descriptions' schemas compile, and a check's output names the checked kind. |
 | operation-invoker: binding resolution (explicit choice, ordered `selection`, sole-candidate inference, ambiguity refusal, candidate-set formation) | **Complete** (`selection/`, one file per rule-cluster). |
-| SDK reference runtime composition policy: correspondence, tri-state contract evidence, hard binding-spec constraints, provider election, and realization ambiguity | **Initial portable decision corpus** (`composition/cases.json`); no maintained implementation executes it at present. |
 | source-puller: additions, report shapes (added entries and what they use, reuse, existing-entry status and change class, omissions), permitted variation and the complete-pull condition | **Shape examples** (`pull-report/`); no prescribed SDK checker or recovery policy. |
 | context document: the challenge shape (`message` and `schema`, nothing else), valid and invalid challenges | **Shape examples** (`context/`); the adopting contracts' copies of the challenge schema and of the context object are checked against `context/challenge.schema.json` and `context/context.schema.json`. |
 | schema-comparison profile: normalization, the profile boundary (fail-closed keywords, annotations, boolean forms), directional subsumption, suppression, exact values | Legacy cases plus the required JSON-text exact-value pack in `comparison/`. Whole-profile implementation qualification requires both packs against the identified implementation revision. |
@@ -136,27 +135,6 @@ The previous 26 SDK checker cases remain in the Rust SDK as
 `openbindings.sdk-synthesis-policy-cases@1`. Their duplicate refusal, exact
 dependency correspondence and operation path checks are SDK policy regressions,
 not requirements of this interface.
-
-## Runtime composition (`composition/`)
-
-[`composition/cases.json`](composition/cases.json), validated by
-[`composition/fixture.schema.json`](composition/fixture.schema.json), pins the
-observable decisions of `openbindings.reference-composition@1`. Each case
-contains a complete consumer OBI, application-owned provider registrations,
-the kinds each provider's runtime supports, one dependency
-key, and the expected route-to-one status. Available cases additionally pin the
-provider and binding identity; ambiguous cases pin the provider-versus-
-realization stage; unavailable cases pin ordered stable assessment codes.
-
-A name or alias correspondence is the provider's compatibility claim (OpenBindings §5.1 calls it the correspondence claim). The policy sets a
-candidate aside only when the comparison profile returns incompatible under its stated vacuity
-exception (`contract_incompatible`); an indeterminate comparison result leaves
-the claim standing, so there is no indeterminate composition state and the
-profile's evidence rides the resolved route for inspection.
-
-The corpus identifies the policy it pins (`policyId`), so third-party policies
-stay free to make different, explicitly identified decisions. No maintained
-implementation executes these cases at present.
 
 ## Schema comparison (`comparison/`)
 

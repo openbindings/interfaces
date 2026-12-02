@@ -306,7 +306,11 @@ function checkDescription(input, output, label) {
     if (Object.hasOwn(output, side)) ajv.compile(output[side]);
   }
 }
+// A check answers with the entry the kind stands behind, or with a challenge
+// asking for context, which is the check's own output.
+const answersWithoutEntry = (output) => Object.hasOwn(output, 'challenge');
 function checkCheckedEntry(input, output, label) {
+  if (answersWithoutEntry(output)) return;
   assert.equal(output.kind, input.kind, `${label}: the checked entry names the kind asked about`);
   const carrier = { openbindings: '0.2.0', operations: {}, sources: { checked: output } };
   assert(validateOpenBindings(carrier), `${label}: the checked entry is an OpenBindings sources entry: ${JSON.stringify(validateOpenBindings.errors)}`);
@@ -343,6 +347,11 @@ function checkCheckedEntry(input, output, label) {
   accepts(checkInput, { kind: 'k', data: null });
   accepts(checkInput, { kind: 'k', data: { origin: 'https://example.com' }, context: {} });
   for (const value of [{}, { kind: '' }, { data: {} }, { kind: 'k', context: null }, { kind: 'k', source: {} }]) accepts(checkInput, value, false);
+  const checkOutput = validators.checkSource.output;
+  const askFor = { message: 'A token is needed.', schema: { type: 'object', properties: { accessToken: { type: 'string', writeOnly: true } }, required: ['accessToken'] } };
+  accepts(checkOutput, { kind: 'k' });
+  accepts(checkOutput, { challenge: askFor });
+  for (const value of [{ kind: 'k', challenge: askFor }, { challenge: { message: 'm' } }, { challenge: null }, {}]) accepts(checkOutput, value, false);
 }
 
 const reportSchema = compile(puller, puller.schemas.PullReport);
@@ -521,11 +530,18 @@ assert(reportCases > 0, 'no pull report cases checked');
 const pull = puller.operations['openbindings.source-puller.pullSource'];
 const pullInput = compile(puller, pull.input);
 const pullResult = compile(puller, pull.output);
-// The examples' descriptions say which results are complete pulls.
+// The examples' descriptions say which results are complete pulls. A pull
+// that needs context answers with a challenge, its own output, instead.
 const exampleComplete = { textTools: true, partialTextTools: false, existingTextTools: true, staleTextTools: true, reusedTextTools: true };
+const exampleChallenges = ['contextChallenge'];
 for (const [name, example] of Object.entries(pull.examples)) {
   accepts(pullInput, example.input);
   accepts(pullResult, example.output);
+  if (Object.hasOwn(example.output, 'challenge')) {
+    assert(exampleChallenges.includes(name), `${name}: no recorded challenge`);
+    assert(has(example.input.interface.sources, example.input.source), `${name}: source names a sources entry`);
+    continue;
+  }
   const { interface: document, source } = example.input;
   const { additions, report } = example.output;
   assert(has(document.sources, source), `${name}: source names a sources entry`);
@@ -555,7 +571,13 @@ for (const request of [
 ]) accepts(pullInput, request, false);
 const bare = { exhaustive: true, added: [] };
 accepts(pullResult, { additions: {}, report: bare });
-for (const result of [{ additions: {} }, { report: bare }, { additions: [], report: bare }]) {
+const pullChallenge = { message: 'The description needs an access token.', schema: { type: 'object', properties: { accessToken: { type: 'string', writeOnly: true } }, required: ['accessToken'] } };
+accepts(pullResult, { challenge: pullChallenge });
+for (const result of [
+  { additions: {} }, { report: bare }, { additions: [], report: bare },
+  { additions: {}, report: bare, challenge: pullChallenge },
+  { challenge: { message: 'm' } }, { challenge: null }, {},
+]) {
   accepts(pullResult, result, false);
 }
 // Report shape controls.

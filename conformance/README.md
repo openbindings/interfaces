@@ -30,10 +30,11 @@ their operations by key (including a kind supported for invocation only and a
 kind performed nothing under), descriptions with both data schemas and with
 neither, a check that executes and one that only reads, a check completing
 the fetch form of an illustrative kind into its embedded form, a check carrying
-context, and malformed shapes (a listing without `supports`, a description
-without its text, a check disclosure without `executes`, an input with an
-extra member, an output without its kind). The repository validates each
-input and output against the contract, compiles every data schema a
+context, a check answering with a challenge in place of an entry, and malformed
+shapes (a listing without `supports`, a description without its text, a check
+disclosure without `executes`, an input with an extra member, an output without
+its kind, a challenge answer that is also an entry). The repository validates
+each input and output against the contract, compiles every data schema a
 description carries, and asserts that a described or checked entry names the
 kind that was asked about. The fixture kinds are illustrative.
 

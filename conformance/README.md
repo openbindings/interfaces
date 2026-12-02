@@ -158,9 +158,9 @@ implementation executes these cases at present.
 
 This suite assesses **comparison-profile conformance** independently of
 conformance to OpenBindings and to any binding specification. Any implementer
-may claim the profile and use the suite. The official SDKs also use selected fixture
-inputs for separately named snapshot/value-carriage qualification tests. Those
-tests exercise the SDK implementation commitments.
+may claim the profile and use the suite. The maintained Rust SDK also uses selected
+fixture inputs for separately named snapshot/value-carriage qualification tests.
+Those tests exercise the SDK's implementation commitments.
 Neither suite alone qualifies all SDK invocation, storage or transform paths.
 
 The manifest's required `exactValues` entry names `exact-values.json`, validated
@@ -172,14 +172,14 @@ numeric tokens before the production comparison/validation call. Sorted
 `numberTokens` lists witness the ingress values, excluding digits in strings;
 `-0` and `0` may normalize to the same zero. Missing/extra tokens are harness
 failures. The `rule` and authored expected verdict/error explain the oracle;
-agreement between SDKs is never the oracle. A witness proves the stated point
+agreement between implementations is never the oracle. A witness proves the stated point
 membership, not general subsumption by itself.
 
 Both the existing manifest cases and the exact-value pack must run for a
 whole-profile claim. Explicit refusals on required exact cases are unmet
 profile capability, not passing outside-keyword cases. Runtime gaps remain
 real test failures; do not skip or round fixtures to obtain a green gate.
-`reason` assertions are the official SDKs' extra diagnostic alignment bar;
+`reason` assertions are the maintained Rust SDK's extra diagnostic alignment bar;
 `leftUnionConstOrder` exercises the profile's authored traversal order.
 Normalization errors (reference cycles and resolution failures) are distinct
 from the three comparison verdicts; an unsatisfiable merge is not an error.
@@ -223,7 +223,7 @@ Field semantics:
 
 Fixture categories, one directory per family: `profile/` (the profile boundary: fail-closed keywords, annotations, extensions, boolean `false`), `structural/` (normalization equivalence via identical mode; operation pairing, removal, verdict collapse), `subsumption/` (the directional input/output rules), `suppression/` (situations where the profile deliberately reports no finding).
 
-Two schemas validate the corpus in CI: [`comparison/manifest.schema.json`](comparison/manifest.schema.json) and [`comparison/fixture.schema.json`](comparison/fixture.schema.json); embedded documents are additionally validated against the OBI meta-schema, and manifest/fixture verdict agreement plus path completeness are checked.
+Two schemas validate the corpus in CI: [`comparison/manifest.schema.json`](comparison/manifest.schema.json) and [`comparison/fixture.schema.json`](comparison/fixture.schema.json); embedded documents are additionally validated against the OBI meta-schema and their schemas against the JSON Schema 2020-12 meta-schemas, as OBI-10 requires, and manifest/fixture verdict agreement plus path completeness are checked.
 
 One known format limit: fixture format 1.0 expresses exactly three verdicts (`compatible`, `incompatible`, `indeterminate`), so the profile's **normalization error** outcome (a reference cycle or a resolution failure, which per the profile is neither a compatible nor an incompatible verdict) is not expressible in the manifest fixture format. That lane is pinned by the Rust SDK's `openbindings-schema-comparison` tests; a fixture-format bump adding an error verdict is deferred until a second error-semantics rule needs it. An unsatisfiable `allOf` merge is not an error: it normalizes to `{"not": {}}` and has a verdict.
 

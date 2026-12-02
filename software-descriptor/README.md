@@ -16,7 +16,7 @@ For private or single-use implementations, this interface is optional.
 
 ## Field guidance
 
-- **`name`** (required). Human-readable display name. SHOULD be stable across versions of the same software. Distinct from the OBI's `name`, which identifies the contract.
+- **`name`** (required). Human-readable display name. SHOULD be stable across versions of the same software. Distinct from the OBI's `name`, which labels the contract.
 - **`version`**. Build or release version of the software (`v1.4.2`, `2026.05.13`). Distinct from the OBI's `version`, which is the contract version.
 - **`description`**. One-sentence summary of what the software does. Intended for a card or list display, not full documentation.
 - **`homepage`**. URL to docs, marketing page, or project home.

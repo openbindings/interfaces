@@ -13,7 +13,7 @@ Passing examples is not proof of a producer's behavioral claims.
 |---|---|
 | kind-descriptor: listing, description and check shapes (`supports` as operation keys, the two data schemas, the check disclosure, the completed source entry) | **Shape examples** (`kind-descriptor/`); descriptions' schemas compile, and a check's output names the checked kind. |
 | operation-invoker: binding resolution (explicit choice, ordered `selection`, sole-candidate inference, ambiguity refusal, candidate-set formation) | **Complete** (`selection/`, one file per rule-cluster). |
-| SDK reference runtime composition policy: correspondence, tri-state contract evidence, hard binding-spec constraints, provider election, and realization ambiguity | **Initial portable decision corpus** (`composition/cases.json`); executed byte-for-byte by the Go and TypeScript SDKs. |
+| SDK reference runtime composition policy: correspondence, tri-state contract evidence, hard binding-spec constraints, provider election, and realization ambiguity | **Initial portable decision corpus** (`composition/cases.json`); no maintained implementation executes it at present. |
 | source-puller: additions, report shapes (added entries and what they use, reuse, existing-entry status and change class, omissions), permitted variation and the complete-pull condition | **Shape examples** (`pull-report/`); no prescribed SDK checker or recovery policy. |
 | context document: the challenge shape (`message` and `schema`, nothing else), valid and invalid challenges | **Shape examples** (`context/`); the adopting contracts' copies of the challenge schema are checked against `context/challenge.schema.json`. |
 | schema-comparison profile: normalization, the profile boundary (fail-closed keywords, annotations, boolean forms), directional subsumption, suppression, exact values | Legacy cases plus the required JSON-text exact-value pack in `comparison/`. Whole-profile implementation qualification requires both packs against the identified implementation revision. |
@@ -103,11 +103,11 @@ The `openbindings.source-pull-report-cases@1` examples carry the input
 and the report's `schemaValid` result. They cover a minimal result, added
 bindings with the additions their data needs, a binding that reuses an existing
 operation, lossy additions, each existing-entry status (`current`, `stale`,
-`unmatched`) for bindings, schemas and the source entry, the change class on
-stale entries, each omission status including a conflict, a non-exhaustive
-read, additional report members and malformed shapes. The fixture kind,
-`example.report@1`, is illustrative: its labels and data are not the semantics
-of any real protocol.
+`unmatched`, `unassessed`) for bindings, schemas and the source entry, the
+change class on stale entries, each omission status including a conflict, a
+non-exhaustive read, additional report members and malformed shapes. The
+fixture kind, `example.report@1`, is illustrative: its labels and data are not
+the semantics of any real protocol.
 
 The repository evaluates the report and additions schemas. It also inserts each
 case's additions into its input document and checks the result: added keys are
@@ -121,8 +121,9 @@ a consumer to reject any schema failure.
 
 Each schema-valid example also carries `completePull`: whether the report
 meets the guide's [complete pull](../source-puller/#complete-pull) condition,
-an exhaustive read with no `implementation-unsupported` omission. Examples with
-an implementation gap or a non-exhaustive read do not meet it; examples with
+an exhaustive read with no `implementation-unsupported` omission and no
+`unassessed` existing entry. Examples with an implementation gap, an entry the
+puller could not judge or a non-exhaustive read do not meet it; examples with
 kind-defined exclusions, invalid source parts, conflicts or lossy additions do.
 The repository computes the condition from each report and checks the recorded
 value.
@@ -149,9 +150,9 @@ exception (`contract_incompatible`); an indeterminate comparison result leaves
 the claim standing, so there is no indeterminate composition state and the
 profile's evidence rides the resolved route for inspection.
 
-The reference SDKs define this policy.
-Putting it here prevents the two reference SDKs from drifting while keeping
-third-party policies free to make different, explicitly identified decisions.
+The corpus identifies the policy it pins (`policyId`), so third-party policies
+stay free to make different, explicitly identified decisions. No maintained
+implementation executes these cases at present.
 
 ## Schema comparison (`comparison/`)
 
@@ -224,7 +225,7 @@ Fixture categories, one directory per family: `profile/` (the profile boundary: 
 
 Two schemas validate the corpus in CI: [`comparison/manifest.schema.json`](comparison/manifest.schema.json) and [`comparison/fixture.schema.json`](comparison/fixture.schema.json); embedded documents are additionally validated against the OBI meta-schema, and manifest/fixture verdict agreement plus path completeness are checked.
 
-One known format limit: fixture format 1.0 expresses exactly three verdicts (`compatible`, `incompatible`, `indeterminate`), so the profile's **normalization error** outcome (a reference cycle or a resolution failure, which per the profile is neither a compatible nor an incompatible verdict) is not expressible in the manifest fixture format. That lane is pinned by mirrored unit tests in the two reference SDK suites; a fixture-format bump adding an error verdict is deferred until a second error-semantics rule needs it. An unsatisfiable `allOf` merge is not an error: it normalizes to `{"not": {}}` and has a verdict.
+One known format limit: fixture format 1.0 expresses exactly three verdicts (`compatible`, `incompatible`, `indeterminate`), so the profile's **normalization error** outcome (a reference cycle or a resolution failure, which per the profile is neither a compatible nor an incompatible verdict) is not expressible in the manifest fixture format. That lane is pinned by the Rust SDK's `openbindings-schema-comparison` tests; a fixture-format bump adding an error verdict is deferred until a second error-semantics rule needs it. An unsatisfiable `allOf` merge is not an error: it normalizes to `{"not": {}}` and has a verdict.
 
 Supplemental [external-resource cases](comparison/external-resources.md) record externally supplied schema resources and documents handed to comparison that are not OBI documents. The manifest fixture format has no supplied-resource carrier and embeds only OBI documents; these prose cases are not manifest entries.
 

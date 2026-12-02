@@ -130,24 +130,27 @@ For admission, the **expected interface is the target** and the **supplied
 provider interface is the candidate**. This uses the existing
 [shared-interface correspondence convention](../README.md#how-these-interfaces-relate):
 look up each expected operation's **key** exactly in the provider's flat
-key/alias namespace. Aliases on an expected operation remain part of its OBI,
-but are neither additional required names nor substitutes for that key in this
-whole-interface admission check. For example, expected key
+key/alias namespace
+([OpenBindings §5.1](https://github.com/openbindings/spec/blob/release/0.2/openbindings.md#51-operations)).
+Aliases on an expected operation remain part of its OBI, but are neither
+additional required names nor substitutes for that key in this whole-interface
+admission check. For example, expected key
 `openbindings.document-store.get` can match provider key `readDocument` carrying
 that exact alias. Matching an unrelated display name or merely finding similar
 schemas does not establish correspondence.
 
-The directions follow [OpenBindings §5.1, Contract directions](https://github.com/openbindings/spec/blob/main/openbindings.md#51-operations):
+The directions are the ones the
+[Schema Comparison Profile](../schema-comparison/README.md#the-question-the-profile-answers)
+defines for a target and a candidate:
 
 - **Inputs:** the provider must accommodate the inputs allowed by the expected
   operation; it cannot require a narrower input set.
 - **Outputs:** the provider's declared successful outputs must satisfy the
   expected operation's output requirements; it cannot promise a broader set.
 
-The [Schema Comparison Profile's question and directions](../schema-comparison/README.md#the-question-the-profile-answers)
-use this same target/candidate terminology. That profile is one separately
-specified comparison procedure, not a required dependency of this manager or
-a new OpenBindings rule. Its [schema-state rules](../schema-comparison/README.md#schema-forms-and-the-unspecified-rule)
+Taking the profile's directions does not make its comparison procedure a
+required dependency of this manager or a new OpenBindings rule; it is one
+separately specified procedure. Its [schema-state rules](../schema-comparison/README.md#schema-forms-and-the-unspecified-rule)
 also distinguish omitted schemas from present unconstrained schemas. Do not
 silently turn an omitted schema into `{}` or treat a skipped comparison as
 proof of a claim the application requires. Each implementation remains

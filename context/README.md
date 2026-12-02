@@ -149,6 +149,12 @@ next attempt carries the context object.
   `CONTEXT_REQUIRED` and the challenge as its data when a kind needs context to
   read a source; a pull only reads, so it promises nothing about effects. The
   next call carries `context`.
+- The [kind descriptor's](../kind-descriptor/) `checkSource` completes
+  unsuccessfully with `CONTEXT_REQUIRED` and the challenge as its data when a
+  kind needs context to check a proposed source entry. A check that challenges
+  promises what any check does: it changes no document and performs none of
+  the source's operations; `describeKind` discloses whether a check runs
+  something the source data names. The next call carries `context`.
 
 An adopter may say more about its own channel. It does not add members to the
 challenge, define context member names, or move acquisition into the contract.

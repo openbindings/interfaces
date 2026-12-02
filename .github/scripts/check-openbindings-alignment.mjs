@@ -205,11 +205,17 @@ for (const [role, prefix, request] of [
 }
 
 // The challenge is written once, in the context document's corpus; each
-// adopting contract carries an identical copy.
+// adopting contract carries an identical copy. A contract adopts the context
+// document when its operations or schemas name CONTEXT_REQUIRED.
 {
   const { $schema: _dialect, $id: _id, title: _title, ...canonical } = read('conformance/context/challenge.schema.json');
-  for (const role of ['binding-invoker', 'operation-invoker']) {
-    assert.deepEqual(contracts.get(role).schemas.ContextRequiredDetails, canonical, `${role}: ContextRequiredDetails equals conformance/context/challenge.schema.json`);
+  const adopters = [...contracts].filter(([, document]) =>
+    JSON.stringify([document.operations, document.schemas ?? {}]).includes('CONTEXT_REQUIRED'));
+  for (const role of ['binding-invoker', 'operation-invoker', 'source-puller', 'kind-descriptor']) {
+    assert(adopters.some(([name]) => name === role), `${role}: adopts the context document`);
+  }
+  for (const [role, document] of adopters) {
+    assert.deepEqual(document.schemas?.ContextRequiredDetails, canonical, `${role}: ContextRequiredDetails equals conformance/context/challenge.schema.json`);
   }
   const challenge = compile(invoker, invoker.schemas.ContextRequiredDetails);
   let challengeCases = 0;

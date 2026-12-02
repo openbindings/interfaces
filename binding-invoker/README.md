@@ -173,7 +173,7 @@ cannot redefine them with conflicting meaning:
 | `CONTEXT_REQUIRED` | The binding requests the `ContextRequiredDetails` carried in `data`. The attempt produced no operation output and no observable effect of the requested operation. |
 | `ERR_FRAME_PROTOCOL` | The caller or peer violated this interface's frame protocol. |
 | `ERR_TRANSPORT_CLOSED` | The outer transport closed before a terminal frame arrived. |
-| `ERR_CANCELLED` | The caller cancelled the invocation. |
+| `ERR_CANCELLED` | The caller cancelled the invocation, by ending the exchange that carries the frames (see [Cancelling](#cancelling)). |
 | `ERR_REFUSED` | Unsuccessful completion asserting that **no observable effect of the requested operation occurred**. It makes no claim about whether a protocol request was sent. Whether to trust it or retry remains caller policy. |
 | `ERR_EXECUTION_FAILED` | Generic unsuccessful completion when no more specific portable code is owned by a governing rule. It deliberately implies no cause, blame, retry, authentication, or availability semantics, and carries **no dispatch-state claim**: dispatch and effects remain possible. |
 
@@ -211,10 +211,28 @@ Frame schemas describe the messages. Handling malformed frames, late inputs or i
 
 The operation exchanges frames; it does not return a prescribed native handle.
 Rust futures, TypeScript iterators, scheduling, backpressure, queues, connection
-pools and cancellation mechanics belong to implementations. Cardinality follows
+pools and native cancellation handles belong to implementations. Cardinality follows
 the named binding's interaction; this interface does not require every provider
 to support every streaming pattern. A consumer interprets complete and error as
 terminal outcomes; returning the first output alone does not establish success.
+
+### Cancelling
+
+The frames themselves travel over an exchange: an HTTP stream, a process's
+standard streams, an in-process channel, as the kind of the binding through
+which the caller reaches `invokeBinding` defines it. A caller cancels an
+invocation by ending that exchange the way its kind defines, for example by
+closing the HTTP stream or signalling the process. There is no cancel frame.
+`close` is not cancellation: it ends caller input, and outputs may still
+follow.
+
+Where the exchange can still deliver a terminal frame after the caller
+cancels, the invoker reports `ERR_CANCELLED`. An exchange that ends without a
+cancellation the invoker can recognize is not reported as one: a lost
+connection does not show that the caller meant to cancel, and
+`ERR_TRANSPORT_CLOSED` describes a transport that closed before a terminal
+frame. `ERR_CANCELLED` promises no rollback and does not claim that external
+work has stopped.
 
 ## Walkthrough: values and outcomes
 

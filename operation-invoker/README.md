@@ -75,7 +75,8 @@ open introduces a request, input/output carry values, close/input_closed describ
 input closure, and complete/error describe the terminal outcome. An output alone
 does not establish success; a later failure does not retract delivered values.
 No native handle, queue, polling model, cancellation race algorithm or disposal
-mechanism is prescribed. An interruption does not promise rollback.
+mechanism is prescribed. A caller cancels as for [binding invocation](../binding-invoker/#cancelling),
+by ending the exchange that carries the frames; there is no cancel frame. An interruption does not promise rollback.
 
 ## Context is forwarded, not reinterpreted
 

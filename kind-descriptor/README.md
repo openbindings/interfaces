@@ -116,8 +116,9 @@ the document that the data names, is the kind's definition, disclosed through
 
 A kind that needs values it was not given, as when a description sits behind
 sign-in, completes unsuccessfully with `CONTEXT_REQUIRED` and the
-[context document's](../context/) challenge, `{message, schema}`, as its data;
-a later call supplies the values as `context`. An entry the kind rejects
+[context document's](../context/) challenge, `{message, schema}` (the
+contract's `ContextRequiredDetails`), as its data; a later call supplies the
+values as `context`. An entry the kind rejects
 completes unsuccessfully with a message a person can read and a code the kind
 or the implementation defines; this interface owns no code for it. A kind this
 implementation does not check completes unsuccessfully. Checking changes no

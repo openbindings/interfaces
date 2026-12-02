@@ -36,8 +36,9 @@ version. `source` is the key of the `sources` entry to pull; a key that names no
 [context document](../context/) defines: an opaque object whose members a
 challenge described. A pull that cannot proceed without a value it was not
 given completes unsuccessfully with `CONTEXT_REQUIRED` and the challenge,
-`{message, schema}`, as its data, exactly as an invocation would; a later call
-carries the values the schema described. A pull performs none of the
+`{message, schema}` (the contract's `ContextRequiredDetails`), as its data,
+exactly as an invocation would; a later call carries the values the schema
+described. A pull performs none of the
 source's operations and promises nothing about effects. Reading a source may
 still run what its data names, such as starting a server to list its tools; a
 kind whose pull does so says so in the [kind descriptor's](../kind-descriptor/)

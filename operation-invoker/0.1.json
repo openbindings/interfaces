@@ -417,6 +417,76 @@
                         "type": "null"
                     }
                 ]
+            },
+            "examples": {
+                "byOperation": {
+                    "description": "Preflight addressed by operation name in the illustrative text document. An invoker that acts on example.text@1 resolves repeat to its sole binding, repeatText, and predicts no context. A later invocation is a separate attempt; preflight does not pin its selection.",
+                    "input": {
+                        "interface": {
+                            "openbindings": "0.2.0",
+                            "name": "Text tools",
+                            "operations": {
+                                "repeat": {
+                                    "description": "Return the input string.",
+                                    "input": {
+                                        "type": "string"
+                                    },
+                                    "output": {
+                                        "type": "string"
+                                    }
+                                },
+                                "count": {
+                                    "description": "Count Unicode code points in the input string.",
+                                    "input": {
+                                        "type": "string"
+                                    },
+                                    "output": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                    }
+                                }
+                            },
+                            "sources": {
+                                "text": {
+                                    "kind": "example.text@1"
+                                }
+                            },
+                            "bindings": {
+                                "repeatText": {
+                                    "operation": "repeat",
+                                    "source": "text",
+                                    "data": "echo"
+                                },
+                                "countText": {
+                                    "operation": "count",
+                                    "source": "text",
+                                    "data": "length"
+                                }
+                            }
+                        },
+                        "operation": "repeat"
+                    },
+                    "output": null
+                },
+                "accessToken": {
+                    "description": "A separate illustrative protected service: the selected binding's preflight asks for an access token, and the operation invoker reports that challenge unchanged.",
+                    "output": {
+                        "message": "The text service needs an access token.",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "accessToken": {
+                                    "type": "string",
+                                    "writeOnly": true,
+                                    "description": "A bearer token for the text service."
+                                }
+                            },
+                            "required": [
+                                "accessToken"
+                            ]
+                        }
+                    }
+                }
             }
         }
     }

@@ -16,9 +16,8 @@ need can resolve any corresponding provider. Neither half depends on the
 other — the contract mentions no other interface, and a service can adopt
 it having never heard of either.
 
-*Provenance: discovered during the Panjir venue's authentication build,
-designed and ratified through this repository's process; Panjir is
-implementation #1, by alias, with no authority over this vocabulary.*
+*Provenance: designed and ratified through this repository's process. No
+implementation has authority over this vocabulary.*
 
 ## Inputs, not context
 

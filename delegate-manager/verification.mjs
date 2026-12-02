@@ -334,6 +334,27 @@ check('all management registration snapshots obey role-set and preference-map pr
   }
 });
 
+// The contract's own operation examples are schema-checked by the alignment
+// check; these are the prose obligations on the OBIs and records they carry.
+for (const [name, operation] of Object.entries(document.operations)) {
+  for (const [label, example] of Object.entries(operation.examples ?? {})) {
+    check(`contract example ${name.split('.').pop()}.${label} carries well-formed roles, OBIs and registrations`, () => {
+      const roles = name.endsWith('.listRoles') ? example.output.roles : [];
+      for (const entry of roles) {
+        for (const expected of entry.acceptedInterfaces) assert(expectedInterfaceIsWellFormed(expected));
+      }
+      if (Object.hasOwn(example.input ?? {}, 'interface')) valid(validateOBI, example.input.interface);
+      if (Object.hasOwn(example.input ?? {}, 'roles')) assert(roleSetIsWellFormed(example.input.roles));
+      const records = name.endsWith('.registerDelegate') ? [example.output] : (example.output?.delegates ?? []);
+      for (const entry of records) {
+        valid(validateOBI, entry.interface);
+        assert(roleSetIsWellFormed(entry.roles));
+        assert(preferenceMapIsWellFormed(entry.rolePreferences, entry.roles));
+      }
+    });
+  }
+}
+
 const admission = read(resolve(root, 'conformance/delegate-manager/admission.json'));
 const admissionSchema = ajv.compile(read(resolve(root, 'conformance/delegate-manager/fixture.schema.json')));
 check('portable admission fixture structure and unique case IDs', () => {

@@ -121,6 +121,11 @@ jobs:
             ajv validate -s .github/scripts/openbindings.schema.json -d "$f" --spec=draft2020 -c ajv-formats
           done
 
+      - name: Validate embedded schemas against the JSON Schema 2020-12 meta-schemas
+        # The OBI schema accepts any schema value at a schema position; OBI-10
+        # also requires each to be valid against the 2020-12 meta-schemas.
+        run: node .github/scripts/check-embedded-schemas.mjs */[0-9]*.json "$RUNNER_TEMP"/fixture-docs/*.json
+
       - name: Check canonical field ordering
         # The checker skips any document written against an older openbindings
         # version than the newest among the inputs (none at present).

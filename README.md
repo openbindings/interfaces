@@ -242,7 +242,9 @@ is one such mechanism, not a layer of the model). An operation that lists
 documents behind an authenticated surface takes no credential input: the
 credential is that manifestation's prerequisite. An operation whose domain
 **is** credentials — minting, describing, or ending tokens — takes them as
-ordinary inputs and outputs, marked secret in their descriptions. The test:
+ordinary inputs and outputs, marked secret: `writeOnly` on a value the
+caller sends, and a statement in the description of a value the operation
+returns, which JSON Schema's `writeOnly` does not fit. The test:
 write the operation as a plain function; its parameters are its inputs,
 wherever a wire convention might carry them. The same value can be a
 prerequisite to one operation and the subject of another. Routing an

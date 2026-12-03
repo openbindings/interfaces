@@ -30,10 +30,18 @@ remains that manifestation's prerequisite, exactly as for any operation.
 
 ## Secrecy
 
-**The `Secret.` marker, defined once:** every value this contract marks
-`Secret` — `accessToken`, `refreshToken`, mint's `credential`, refresh's
-`refreshToken`, introspect's and revoke's `token` — MUST be kept
-confidential wherever operation values travel. That includes logs,
+**Secret values, defined once:** six values in this contract are secret,
+and each is marked by the direction it travels. The four the caller sends,
+mint's `credential`, refresh's `refreshToken`, and introspect's and revoke's
+`token`, carry JSON Schema's `writeOnly: true`. The two the service returns,
+`Token`'s `accessToken` and `refreshToken`, carry the prose marker `Secret.`
+at the end of their descriptions. The split follows JSON Schema's meaning: a
+`writeOnly` value is "never present when the instance is retrieved" (JSON
+Schema Validation §9.4), which fits a value the caller sends and not a token
+the service returns.
+
+Either marking makes a value secret, and every secret value, all six alike,
+MUST be kept confidential wherever operation values travel. That includes logs,
 diagnostics and provenance envelopes, caches, validation-failure output
 that echoes the offending instance, record/replay fixtures, generated
 examples, command lines and argv, URL paths and query strings, and
@@ -42,11 +50,11 @@ secret; every `TokenInfo` property — required, optional, or added by a
 provider — MUST be non-secret metadata, so anything secret rides `Token`,
 never `TokenInfo`.
 
-The marker is prose today. A machine-readable secret annotation (covering
-inputs and outputs symmetrically) is planned so that binding
-specifications, transform auditing, and diagnostics redaction can enforce
-what these sentences state; until it lands, conformance to the marker is an
-implementation obligation tooling cannot check.
+The `writeOnly` marking is machine-readable: tooling that masks `writeOnly`
+values, as the [context document](../context/) asks of a secret, sees the
+four inputs. JSON Schema has no keyword for a secret the service returns, so
+the two outputs keep the prose marker, and keeping them confidential is an
+implementation obligation tooling cannot check from the schema.
 
 ## Trust and resolution
 

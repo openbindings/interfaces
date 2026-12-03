@@ -6,7 +6,7 @@
     "schemas": {
         "Token": {
             "type": "object",
-            "description": "A produced token. accessToken is the token itself, applied by bearer presentation; expiresAt bounds its life; refreshToken, when present, is accepted by the refresh operation of the provider that produced this object (presenting it to another provider's refresh is outside this contract). Every value this contract marks Secret — in outputs and inputs alike — MUST be kept confidential wherever operation values travel; expiresAt is not secret, and callers may log or index it for scheduling.",
+            "description": "A produced token. accessToken is the token itself, applied by bearer presentation; expiresAt bounds its life; refreshToken, when present, is accepted by the refresh operation of the provider that produced this object (presenting it to another provider's refresh is outside this contract). Every secret value of this contract, an input marked writeOnly or an output marked Secret, MUST be kept confidential wherever operation values travel; expiresAt is not secret, and callers may log or index it for scheduling.",
             "properties": {
                 "accessToken": {
                     "type": "string",
@@ -61,7 +61,8 @@
                 "properties": {
                     "credential": {
                         "type": "string",
-                        "description": "The credential to mint from — an API key or other primary credential, in the provider's own format. Secret. Absent when the provider mints from identity it already holds (an ambient login, a sidecar's bootstrap); a provider that requires a given credential completes unsuccessfully without one, and a provider given a credential MUST mint from it or complete unsuccessfully, never silently substituting identity it holds."
+                        "writeOnly": true,
+                        "description": "The credential to mint from — an API key or other primary credential, in the provider's own format. Absent when the provider mints from identity it already holds (an ambient login, a sidecar's bootstrap); a provider that requires a given credential completes unsuccessfully without one, and a provider given a credential MUST mint from it or complete unsuccessfully, never silently substituting identity it holds."
                     }
                 },
                 "additionalProperties": false
@@ -71,7 +72,7 @@
             },
             "examples": {
                 "fromCredential": {
-                    "description": "Mints from an API key. The credential is not consumed or returned, and this provider issues no refresh token. The values marked Secret are placeholders.",
+                    "description": "Mints from an API key. The credential is not consumed or returned, and this provider issues no refresh token. The secret values are placeholders.",
                     "input": {
                         "credential": "example-api-key"
                     },
@@ -98,7 +99,8 @@
                 "properties": {
                     "refreshToken": {
                         "type": "string",
-                        "description": "The refresh token to exchange. Secret."
+                        "writeOnly": true,
+                        "description": "The refresh token to exchange."
                     }
                 },
                 "required": [
@@ -111,7 +113,7 @@
             },
             "examples": {
                 "rotating": {
-                    "description": "A rotating provider returns a successor refresh token; the caller persists it before discarding the one it presented. The values marked Secret are placeholders.",
+                    "description": "A rotating provider returns a successor refresh token; the caller persists it before discarding the one it presented. The secret values are placeholders.",
                     "input": {
                         "refreshToken": "example-refresh-token-1"
                     },
@@ -130,7 +132,8 @@
                 "properties": {
                     "token": {
                         "type": "string",
-                        "description": "The token to describe — any token this provider produced that the caller holds, access or refresh. Secret."
+                        "writeOnly": true,
+                        "description": "The token to describe — any token this provider produced that the caller holds, access or refresh."
                     }
                 },
                 "required": [
@@ -143,7 +146,7 @@
             },
             "examples": {
                 "active": {
-                    "description": "The token currently applies, so introspection describes it; an expired, revoked or unrecognized token completes unsuccessfully instead. TokenInfo carries no secret. The values marked Secret are placeholders.",
+                    "description": "The token currently applies, so introspection describes it; an expired, revoked or unrecognized token completes unsuccessfully instead. TokenInfo carries no secret. The secret values are placeholders.",
                     "input": {
                         "token": "example-access-token-1"
                     },
@@ -165,7 +168,8 @@
                 "properties": {
                     "token": {
                         "type": "string",
-                        "description": "The token to end — access or refresh. Secret."
+                        "writeOnly": true,
+                        "description": "The token to end — access or refresh."
                     }
                 },
                 "required": [
@@ -178,7 +182,7 @@
             },
             "examples": {
                 "end": {
-                    "description": "Ends a refresh token the caller holds. Success means the token no longer applies at this provider, as it would for a token already inactive or never issued here. The values marked Secret are placeholders.",
+                    "description": "Ends a refresh token the caller holds. Success means the token no longer applies at this provider, as it would for a token already inactive or never issued here. The secret values are placeholders.",
                     "input": {
                         "token": "example-refresh-token-2"
                     },

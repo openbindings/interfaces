@@ -11,7 +11,7 @@
 # CI runs --check.
 set -euo pipefail
 
-SPEC_REVISION="c1419c9fc3ae5a00c2b83da710c11bf67dab7934"
+SPEC_REVISION="e045514233b6c7ae33ef48f4fa8203b583168f23"
 
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
 vendored="$repo_root/.github/scripts/openbindings.schema.json"

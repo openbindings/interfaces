@@ -102,15 +102,16 @@ Resolution is deterministic without imposing a preference policy: explicit calle
 ## Pull reports (`pull-report/`)
 
 The `openbindings.source-pull-report-cases@1` examples carry the input
-`interface`, the pulled `source` key, the result's `additions`, its `report`
-and the report's `schemaValid` result. They cover a minimal result, added
-bindings with the additions their data needs, a binding that reuses an existing
-operation, lossy additions, each existing-entry status (`current`, `stale`,
-`unmatched`, `unassessed`) for bindings, schemas and the source entry, the
-change class on stale entries, each omission status including a conflict, a
-non-exhaustive read, additional report members and malformed shapes. The
-fixture kind, `example.report@1`, is illustrative: its labels and data are not
-the semantics of any real protocol.
+`interface`, the pulled `source` key, the request's `keyPrefix` when it has
+one, the result's `additions`, its `report` and the report's `schemaValid`
+result. They cover a minimal result, added bindings with the additions their
+data needs, a binding that reuses an existing operation, lossy additions, each
+existing-entry status (`current`, `stale`, `unmatched`, `unassessed`) for
+bindings, schemas and the source entry, the change class on stale entries, each
+omission status including a conflict, a non-exhaustive read, a pull under a key
+prefix, additional report members and malformed shapes. The fixture kind,
+`example.report@1`, is illustrative: its labels and data are not the semantics
+of any real protocol.
 
 The repository evaluates the report and additions schemas. It also inserts each
 case's additions into its input document and checks the result: added keys are
@@ -119,8 +120,9 @@ schema, every added binding appears exactly once in the report with its
 operation (added, or existing when `reused`), `uses` labels and existing-entry
 keys name real entries, and every same-document schema reference in an added
 operation or a proposal, followed through the additions, resolves within the
-input document or the additions. It does not emulate a pull provider or require
-a consumer to reject any schema failure.
+input document or the additions. Under a key prefix it also checks that the
+prefix is a name and that every added key begins with it. It does not emulate a
+pull provider or require a consumer to reject any schema failure.
 
 Each schema-valid example also carries `completePull`: whether the report
 meets the guide's [complete pull](../source-puller/#complete-pull) condition,

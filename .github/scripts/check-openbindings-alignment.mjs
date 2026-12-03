@@ -521,6 +521,16 @@ function checkAttribution(document, source, additions, report, label) {
     }
   }
 }
+// Under a key prefix, every key the pull adds begins with it; the references
+// to added keys resolve through checkUses, so they spell the prefixed keys. A
+// result exists only for a prefix that is itself a name (OBI-04).
+function checkPrefixed(additions, prefix, label) {
+  if (prefix === undefined) return;
+  assert(/^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(prefix), `${label}: keyPrefix ${prefix} is a name`);
+  for (const map of MAPS) {
+    for (const key of Object.keys(additions[map] ?? {})) assert(key.startsWith(prefix), `${label}: added ${map} key ${key} begins with ${prefix}`);
+  }
+}
 let reportCases = 0;
 for (const test of read('conformance/pull-report/cases.json').tests) {
   accepts(reportSchema, test.report, test.schemaValid);
@@ -529,6 +539,7 @@ for (const test of read('conformance/pull-report/cases.json').tests) {
   insertAdditions(test.interface, test.source, test.additions, test.description);
   if (test.schemaValid) {
     checkAttribution(test.interface, test.source, test.additions, test.report, test.description);
+    checkPrefixed(test.additions, test.keyPrefix, test.description);
     assert.equal(completePull(test.report), test.completePull, test.description);
   }
   reportCases++;
@@ -539,7 +550,7 @@ const pullInput = compile(puller, pull.input);
 const pullResult = compile(puller, pull.output);
 // The examples' descriptions say which results are complete pulls. A pull
 // that needs context answers with a challenge, its own output, instead.
-const exampleComplete = { textTools: true, partialTextTools: false, existingTextTools: true, staleTextTools: true, reusedTextTools: true };
+const exampleComplete = { textTools: true, partialTextTools: false, existingTextTools: true, staleTextTools: true, reusedTextTools: true, prefixedTextTools: true };
 const exampleChallenges = ['contextChallenge'];
 for (const [name, example] of Object.entries(pull.examples)) {
   accepts(pullInput, example.input);
@@ -554,6 +565,7 @@ for (const [name, example] of Object.entries(pull.examples)) {
   assert(has(document.sources, source), `${name}: source names a sources entry`);
   insertAdditions(document, source, additions, name);
   checkAttribution(document, source, additions, report, name);
+  checkPrefixed(additions, example.input.keyPrefix, name);
   assert(Object.hasOwn(exampleComplete, name), `${name}: no recorded complete-pull value`);
   assert.equal(completePull(report), exampleComplete[name], name);
 }
@@ -561,6 +573,11 @@ const minimal = { openbindings: '0.2.0', operations: {}, sources: { api: { kind:
 accepts(pullInput, { interface: minimal, source: 'api' });
 accepts(pullInput, { interface: minimal, source: 'api', context: {} });
 accepts(pullInput, { interface: minimal, source: 'api', context: { token: 'placeholder' } });
+accepts(pullInput, { interface: minimal, source: 'api', keyPrefix: 'billing_' });
+accepts(pullInput, { interface: minimal, source: 'api', context: {}, keyPrefix: 'billing_' });
+// A prefix that cannot begin a valid key fails the call at run time, as a
+// source key that names no sources entry does; its shape is still a string.
+for (const keyPrefix of ['billing/', '-billing', 'billing ']) accepts(pullInput, { interface: minimal, source: 'api', keyPrefix });
 for (const request of [
   { source: 'api' },
   { interface: minimal },
@@ -574,6 +591,12 @@ for (const request of [
   { interface: minimal, source: 'api', name: 'n' },
   { interface: minimal, source: 'api', context: null },
   { interface: minimal, source: 'api', context: 'token' },
+  { interface: minimal, source: 'api', keyPrefix: '' },
+  { interface: minimal, source: 'api', keyPrefix: null },
+  { interface: minimal, source: 'api', keyPrefix: ['billing_'] },
+  { interface: minimal, source: 'api', keyPrefix: { prefix: 'billing_' } },
+  { interface: minimal, source: 'api', prefix: 'billing_' },
+  { interface: minimal, source: 'api', naming: { prefix: 'billing_' } },
   { sources: [{ source: { kind: 'k' } }] },
 ]) accepts(pullInput, request, false);
 const bare = { exhaustive: true, added: [] };

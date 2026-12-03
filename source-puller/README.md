@@ -19,7 +19,7 @@ independent; a caller that wants several pulled calls once per source.
 
 ## Request
 
-A request is `{interface, source, context?}`.
+A request is `{interface, source, context?, keyPrefix?}`.
 
 `interface` is the document to add to. A new document starts as a minimal
 document plus the source to pull:
@@ -52,6 +52,12 @@ source's operations and promises nothing about effects. Reading a source may
 still run what its data names, such as starting a server to list its tools; a
 kind whose pull does so says so in the [kind descriptor's](../kind-descriptor/)
 `pull` disclosure, and an application asks before running it.
+
+`keyPrefix`, when present, is a prefix the puller puts before every key the
+pull adds, so that two sources offering the same names can both be pulled
+into one document: under `"keyPrefix": "billing_"`, an offered `listItems`
+arrives as `billing_listItems`. [Key prefix](#key-prefix) gives the rule. A
+prefix that cannot begin a valid key, such as `"billing/"`, fails the call.
 
 ## What the puller reads
 
@@ -124,6 +130,37 @@ A pull changes neither the input document nor the source, and performs none of
 the source's operations. Idempotency concerns intended effects; it does not
 require identical bytes, ordering, internal reports, caches or naming
 algorithms across implementations.
+
+## Key prefix
+
+A request's `keyPrefix` goes before every key the pull adds. Each added
+operation, schema and binding key is the prefix followed by the key the kind
+projects from the source, and every reference to such a key in what the pull
+writes, binding data included, spells the prefixed key. Only the kind can read
+binding data, so only the puller can make that change there.
+
+The prefix applies before anything is compared, so every rule of this
+interface judges an offered item under its prefixed key: the identity check
+and the conflict rules [above](#additions), the `existing` entries for schemas
+the source offers, and the labels in the report. Under the prefix `billing_`,
+an offered `listItems` is compared with a document's `billing_listItems`, never
+with its `listItems`. A pull never renames a key the document already has, and
+added keys are new to their maps and to the operation identifier namespace, as
+they are without a prefix.
+
+The prefix changes keys alone. An offered operation's aliases are unchanged: an
+alias is a name the operation claims, often a published one (OpenBindings
+§5.1), and a prefix would change the claim. The `$id`s and plain names inside
+an added schema are unchanged too; they are the schema's own.
+
+The prefix arrives on the request. The kind still reads nothing in the document
+to choose a name or a shape, and how a caller keeps a source's prefix between
+pulls is the caller's own. A caller that pulls the same source again passes the
+same prefix, so the entries it added are judged under the same keys.
+
+A key is a name under the OpenBindings name grammar (OBI-04), and a prefixed
+key is one exactly when the prefix is itself a name. A prefix that is not, such
+as `"billing/"` or `"-billing"`, cannot begin a valid key and fails the call.
 
 ## Report
 
@@ -261,7 +298,8 @@ identifier?, through?, details?}`:
 
 - `item` labels the item left out as `<map>/<key>`, the way `uses` labels an
   addition: `operations/<key>` with the key the source offers, or
-  `schemas/<key>`. It is present whenever the omitted part has a key.
+  `schemas/<key>`, each with the request's `keyPrefix` before the key when
+  there is one. It is present whenever the omitted part has a key.
 - `existing`, on a conflict and required there, labels what the document
   holds that differs: `operations/<key>` by the operation's own key, even when
   the item offers it under an alias, or `schemas/<key>`. For a conflict over an
@@ -589,6 +627,70 @@ Had the offered `repeat` differed in shape, the entry would instead be
 `omitted` as a `conflict`, and the author would bind `text` to `repeat` by hand
 or add it under another key. The complete response appears in
 `pullSource.examples.reusedTextTools`.
+
+### A second source under a prefix
+
+This document already has a `count` operation of its own, realized through a
+source `words` of another illustrative kind, which counts words and returns an
+object:
+
+```json
+{
+  "openbindings": "0.2.0",
+  "name": "Text tools",
+  "operations": {
+    "count": {
+      "description": "Count the words in the input string.",
+      "input": {"type": "string"},
+      "output": {"type": "object", "properties": {"words": {"type": "integer", "minimum": 0}}, "required": ["words"]}
+    }
+  },
+  "sources": {"words": {"kind": "example.words@1"}, "text": {"kind": "example.text@1"}},
+  "bindings": {"countWords": {"operation": "count", "source": "words", "data": "words"}}
+}
+```
+
+Pulling `text` into it as before would add `repeat` but omit the offered
+`count` as a `conflict`, because its output, an integer, differs from the
+document's. A request that carries `"keyPrefix": "text_"` brings both in under
+keys of their own:
+
+```json
+{
+  "additions": {
+    "operations": {
+      "text_repeat": {
+        "description": "Return the input string.",
+        "input": {"type": "string"},
+        "output": {"type": "string"}
+      },
+      "text_count": {
+        "description": "Count Unicode code points in the input string.",
+        "input": {"type": "string"},
+        "output": {"type": "integer", "minimum": 0}
+      }
+    },
+    "bindings": {
+      "text_repeatText": {"operation": "text_repeat", "source": "text", "data": "echo"},
+      "text_countText": {"operation": "text_count", "source": "text", "data": "length"}
+    }
+  },
+  "report": {
+    "exhaustive": true,
+    "added": [
+      {"binding": "text_repeatText", "operation": "text_repeat"},
+      {"binding": "text_countText", "operation": "text_count"}
+    ]
+  }
+}
+```
+
+The identity check met `text_count`, not `count`, so nothing conflicts, and
+the document's `count` keeps its key. Each added binding names its operation
+by the prefixed key. The binding data names the kind's targets, not keys, so
+it is unchanged; had the kind added schemas, they and the references to them
+would carry `text_` too. The complete response appears in
+`pullSource.examples.prefixedTextTools`.
 
 ### A source behind sign-in
 

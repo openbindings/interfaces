@@ -165,10 +165,11 @@ profile capability, not passing outside-keyword cases. Runtime gaps remain
 real test failures; do not skip or round fixtures to obtain a green gate.
 `reason` assertions are the maintained Rust SDK's extra diagnostic alignment bar;
 `leftUnionConstOrder` exercises the profile's authored traversal order.
-Normalization errors (resolution failures, and reference cycles in identical
-mode) are distinct from the three comparison verdicts. In `subsume` mode a
-reference cycle is indeterminate where the comparison reaches it, and an
-unsatisfiable merge is not an error.
+A resolution failure is an error in both modes. An unguarded cycle or a merge
+through a cycle is also an error in identical mode. In `subsume` mode a
+guarded recursive schema can prove compatibility by identity. A closing reference
+at a non-identical position is indeterminate. An unsatisfiable merge normalizes
+to the empty schema.
 
 Covers the [schema-comparison profile](../schema-comparison/) (identifier `OB-2020-12`, version 0.1): normalization, the profile boundary, directional subsumption, and suppression. Unlike `selection/`, this corpus is **manifest-indexed**: harnesses iterate [`comparison/manifest.json`](comparison/manifest.json), never the directory.
 
@@ -211,7 +212,7 @@ Fixture categories, one directory per family: `profile/` (the profile boundary: 
 
 Two schemas validate the corpus in CI: [`comparison/manifest.schema.json`](comparison/manifest.schema.json) and [`comparison/fixture.schema.json`](comparison/fixture.schema.json); embedded documents are additionally validated against the OBI meta-schema and their schemas against the JSON Schema 2020-12 meta-schemas, as OBI-10 requires, and manifest/fixture verdict agreement plus path completeness are checked.
 
-One known format limit: fixture format 1.0 expresses exactly three verdicts (`compatible`, `incompatible`, `indeterminate`), so the profile's **normalization error** outcome (a resolution failure, or a reference cycle in identical mode, which per the profile is neither a compatible nor an incompatible verdict) is not expressible in the manifest fixture format. That lane is pinned by the Rust SDK's `openbindings-schema-comparison` tests; a fixture-format bump adding an error verdict is deferred until a second error-semantics rule needs it. A reference cycle in `subsume` mode has a verdict, indeterminate where the comparison reaches it, and the `profile/reference-cycle-*` fixtures pin it. An unsatisfiable `allOf` merge is not an error: it normalizes to `{"not": {}}` and has a verdict.
+Fixture format 1.0 expresses the three verdicts. The JSON-text pack can also express a normalization error with `expected.error`. The `profile/reference-cycle-*` fixtures cover guarded identity and directional verdicts at changed or unresolved cycles. The JSON-text pack records the identical-mode errors for unguarded cycles and merges through cycles. An unsatisfiable `allOf` merge normalizes to `{"not": {}}` and has a verdict.
 
 Supplemental [external-resource cases](comparison/external-resources.md) record externally supplied schema resources and documents handed to comparison that are not OBI documents. The manifest fixture format has no supplied-resource carrier and embeds only OBI documents; these prose cases are not manifest entries.
 

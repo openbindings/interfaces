@@ -309,7 +309,7 @@ identifier?, through?, details?}`:
   order of the identifiers, the item's key and then its aliases.
 - `alsoIdentifies`, on such a conflict and present exactly then, lists each
   operation beyond `existing`, as `operations/<key>` by its own key, in that
-  order, so a reader need not resolve the identifiers again.
+  order, so a reader can see which operations the item's key and aliases identify.
 - On any other status, an operation item whose identifiers identify an
   operation of the document carries `existing`, and `alsoIdentifies` when they
   identify several, so a reader can tell what the omission touches.

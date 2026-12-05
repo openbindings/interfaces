@@ -23,7 +23,7 @@ is complete for invocation; a caller that cannot ask learns by attempting.
 
 A binding invoker runs one named binding of a supplied document. `BindingInvocationInput` carries the document as `interface` and the key of the binding to run as `binding`; both are required. The invoker selects no binding and validates no values. A key that names no binding in the document is `ERR_BINDING_NOT_FOUND`. The schema describes the initial payload; its open document schema is not a complete document-conformance check. Admission of malformed documents and requests is implementation policy; it does not make them conformant.
 
-A binding names a `source`; the source's `kind` gives the source's data and the binding's data their meaning. A kind may use a selector, a location, a reference into the document, transformations, or none of these; this interface does not invent their representation. Its peer, the [operation invoker](../operation-invoker/), resolves an operation name or alias, selects among the operation's bindings, and validates values against the operation's schemas.
+A binding names a `source`; the source's `kind` gives the source's data and the binding's data their meaning. A kind may use a selector, a location, a reference into the document, transformations, or none of these; this interface does not invent their representation. Its peer, the [operation invoker](../operation-invoker/), identifies an operation by its key or an alias, selects among its bindings, and validates values against the operation's schemas.
 
 ## What the invoker reads
 
@@ -441,6 +441,6 @@ secret and nothing about how a caller stores it.
 
 The [operation-invoker examples](../operation-invoker/#walkthrough-document-addressing)
 open the same document by operation name, binding key or ordered selection,
-adding name resolution, binding selection and validation. Both interfaces use
-the same subsequent value and terminal meanings; neither prescribes a native
+adding operation identification, binding selection and validation. Both interfaces
+use the same subsequent value and terminal meanings; neither prescribes a native
 handle or callback API.

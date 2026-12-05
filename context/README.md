@@ -192,7 +192,7 @@ challenge, define context member names, or move acquisition into the contract.
 
 [`conformance/context/challenge.schema.json`](../conformance/context/challenge.schema.json)
 is the challenge's shape; each adopting contract carries a copy as
-`ContextRequiredDetails`, and CI checks that the copies equal it.
+`ContextChallenge`, and CI checks that the copies equal it.
 [`conformance/context/context.schema.json`](../conformance/context/context.schema.json)
 is the context object's shape; each adopting contract carries a copy as
 `Context`, under that one name, and CI checks those copies the same way.

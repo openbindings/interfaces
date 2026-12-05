@@ -80,7 +80,7 @@ by ending the exchange that carries the frames; there is no cancel frame. An int
 
 ## Context is forwarded, not reinterpreted
 
-The operation invoker forwards the supplied context to the resolved binding invocation. A `CONTEXT_REQUIRED` challenge from that invocation that the implementation does not resolve propagates unchanged, on a frame that names the selected binding, so a caller can acquire what the challenge's schema describes and start a new operation attempt without learning protocol-specific details. The challenge itself stays `{message, schema}`. Acquisition and deciding whether to make another attempt are caller policy; the [context document](../context/) defines the challenge.
+The operation invoker forwards the supplied context to the resolved binding invocation. A `CONTEXT_REQUIRED` challenge from that invocation that the implementation does not resolve propagates unchanged, on a frame that names the selected binding, so a caller can acquire what the challenge's schema describes and start a new operation attempt without learning protocol-specific details. The `error.data` member of that frame carries the `ContextChallenge` object, `{message, schema}`. Acquisition and deciding whether to make another attempt are caller policy; the [context document](../context/) defines the challenge.
 
 The contract does not prescribe where acquisition runs, what triggers it, or whether context is stored. A monolithic runtime may compose selection, acquisition, and protocol invocation in one process; a distributed system may place them in separate services. The observable requirement is the same: the operation layer does not reinterpret binding-specific context and does not broaden the challenge's scope.
 
@@ -110,7 +110,7 @@ vocabulary for bindings or protocols.
 
 ### preflightOperation
 
-`preflightOperation` resolves the named operation or binding with invocation's selection rules and preflights the selected binding under the [binding-invoker contract](../binding-invoker/README.md#preflightbinding). Its result names the selected binding as `binding` and carries that binding's answer, the challenge or `null`, as `challenge`:
+`preflightOperation` resolves the named operation or binding with invocation's selection rules and preflights the selected binding under the [binding-invoker contract](../binding-invoker/README.md#preflightbinding). Its result names the selected binding as `binding` and carries that binding's answer, a `ContextChallenge` or `null`, as `challenge`:
 
 ```json
 {"binding": "repeatText", "challenge": null}

@@ -43,7 +43,7 @@ kind that was asked about. The fixture kinds are illustrative.
 [`context/challenge.schema.json`](context/challenge.schema.json) is the shape
 of the [context document's](../context/) challenge: `message` and `schema`,
 nothing else. Each adopting contract carries the same shape as
-`ContextRequiredDetails`; the OpenBindings alignment check compares the copies with
+`ContextChallenge`; the OpenBindings alignment check compares the copies with
 this file. [`context/context.schema.json`](context/context.schema.json) is the
 shape of the context object, which each adopting contract carries as `Context`
 and the same check compares. [`context/cases.json`](context/cases.json), validated by

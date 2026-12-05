@@ -184,7 +184,7 @@ for (const [role, prefix, request] of [
   ['operation-invoker', 'OperationInvoker', { interface: { openbindings: '0.2.0' }, operation: 'echo' }],
 ]) {
   const document = contracts.get(role);
-  const challenge = compile(document, document.schemas.ContextRequiredDetails);
+  const challenge = compile(document, document.schemas.ContextChallenge);
   const failure = compile(document, document.schemas.InvocationError);
   const inputFrame = compile(document, document.schemas[`${prefix}InputFrame`]);
   const outputFrame = compile(document, document.schemas[`${prefix}OutputFrame`]);
@@ -260,20 +260,20 @@ for (const [role, prefix, request] of [
   const canonical = canonicalOf('conformance/context/challenge.schema.json');
   const canonicalContext = canonicalOf('conformance/context/context.schema.json');
   const adopters = [...contracts].filter(([, document]) =>
-    Object.hasOwn(document.schemas ?? {}, 'ContextRequiredDetails')
+    Object.hasOwn(document.schemas ?? {}, 'ContextChallenge')
     || Object.hasOwn(document.schemas ?? {}, 'Context')
     || JSON.stringify([document.operations, document.schemas ?? {}]).includes('CONTEXT_REQUIRED'));
   for (const role of ['binding-invoker', 'operation-invoker', 'source-puller', 'kind-descriptor']) {
     assert(adopters.some(([name]) => name === role), `${role}: adopts the context document`);
   }
   for (const [role, document] of adopters) {
-    assert.deepEqual(document.schemas?.ContextRequiredDetails, canonical, `${role}: ContextRequiredDetails equals conformance/context/challenge.schema.json`);
+    assert.deepEqual(document.schemas?.ContextChallenge, canonical, `${role}: ContextChallenge equals conformance/context/challenge.schema.json`);
     assert.deepEqual(document.schemas?.Context, canonicalContext, `${role}: Context equals conformance/context/context.schema.json`);
     for (const name of Object.keys(document.schemas ?? {})) {
       assert(name === 'Context' || !/Context$/.test(name), `${role}: the context object is named Context, not ${name}`);
     }
   }
-  const challenge = compile(invoker, invoker.schemas.ContextRequiredDetails);
+  const challenge = compile(invoker, invoker.schemas.ContextChallenge);
   let challengeCases = 0;
   for (const test of read('conformance/context/cases.json').tests) {
     accepts(challenge, test.challenge, test.schemaValid);

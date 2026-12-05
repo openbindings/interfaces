@@ -149,7 +149,7 @@ complete unsuccessfully.
   completion. A rule defining `code` may define its structure and semantics;
   otherwise the source's kind may use it to preserve an
   opaque application-authored failure value. `CONTEXT_REQUIRED` uses it for a
-  `ContextRequiredDetails` object. For `ERR_REFUSED`, it may carry a reason for
+  `ContextChallenge` object. For `ERR_REFUSED`, it may carry a reason for
   refusal whose shape and meaning the source's kind defines; it does not repeat
   document values. Presence is significant: an absent member
   means no portable associated value, while `"data": null` is a present JSON
@@ -170,7 +170,7 @@ cannot redefine them with conflicting meaning:
 | Code | Meaning |
 |---|---|
 | `ERR_BINDING_NOT_FOUND` | The requested `binding` key names no binding in the supplied interface. The operation invoker also reports this code, with a broader meaning. |
-| `CONTEXT_REQUIRED` | The binding requests the `ContextRequiredDetails` carried in `data`. The attempt produced no operation output and no observable effect of the requested operation. |
+| `CONTEXT_REQUIRED` | The binding requests context. The error carries the `ContextChallenge` in `data`. The attempt produced no operation output and no observable effect of the requested operation. |
 | `ERR_FRAME_PROTOCOL` | The caller or peer violated this interface's frame protocol. |
 | `ERR_TRANSPORT_CLOSED` | The outer transport closed before a terminal frame arrived. |
 | `ERR_CANCELLED` | The caller cancelled the invocation, by ending the exchange that carries the frames (see [Cancelling](#cancelling)). |

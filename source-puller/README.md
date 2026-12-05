@@ -41,7 +41,7 @@ given answers with that challenge in place of additions and a report:
 {"challenge": {"message": "The Admin API description needs an access token.", "schema": {"...": "..."}}}
 ```
 
-The challenge is `{message, schema}` (the contract's `ContextRequiredDetails`,
+The challenge is `{message, schema}` (the contract's `ContextChallenge`,
 inside its `ContextChallengeResult`), and a later call carries the values the
 schema described as `context`. It is the pull's own answer, not an unsuccessful
 completion, because the source's context is part of the pull's input. When a

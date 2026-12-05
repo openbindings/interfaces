@@ -1,19 +1,19 @@
 # Operation Invoker
 
-An operation invoker invokes an operation described by an OpenBindings interface document. Given an interface and an operation name or a specific binding key, it resolves that name or key against the document, selects a binding, validates values against the operation's schemas, and drives the underlying [binding invoker](../binding-invoker/).
+An operation invoker invokes an operation described by an OpenBindings interface document. An operation name identifies the operation in the document, and the invoker selects one of its bindings. The caller can also name a binding directly by key. In either case the invoker validates values against the operation's schemas and drives the underlying [binding invoker](../binding-invoker/).
 
 This is a reusable invocation contract, not a requirement of OpenBindings. Conformance is claimed and versioned independently of OpenBindings conformance and of every kind definition.
 
-It is the resolving peer of the binding invoker, and the two share one frame protocol.
+The two invokers share one frame protocol.
 
 ## Running a binding vs invoking an operation
 
-Both interfaces receive the document. The real distinction is what each does with it. The binding invoker runs one named binding, with no selection and no validation. The operation invoker resolves an operation name or alias, selects among the operation's bindings, and validates values against the operation's schemas:
+Both interfaces receive the document. The real distinction is what each does with it. The binding invoker runs one named binding, with no selection and no validation. The operation invoker identifies the operation by its key or an alias, selects among its bindings, and validates values against the operation's schemas.
 
 | | Binding invoker | Operation invoker |
 |---|---|---|
 | **Opens with** | `interface` + `binding` key | `interface` + `operation` name **or** `binding` key |
-| **Resolves names?** | No: the key names one binding | Yes: an operation key or any of its aliases |
+| **Identifies an operation by name?** | No: the key names one binding | Yes: an operation key or any of its aliases |
 | **Selects a binding?** | No, it runs the one it is given | Yes (when addressed by operation name) |
 | **Validates values?** | No: exchanges caller-facing values and applies kind-defined adaptation | Yes, against the operation's input and output schemas |
 | **Context** | Consumes supplied context and may challenge for missing requirements | Forwards supplied context and propagates binding challenges |
@@ -22,7 +22,7 @@ An explicit `binding` key here bypasses selection but not validation.
 
 The `interface` in the open frame is the document itself, carried inline, never a pointer into a store or registry. An interface that is stored nowhere (built mid-pipeline, held only in memory) invokes exactly like a published one.
 
-Because the document is a value, the caller may construct a smaller document before sending it. Such a document must preserve the intended name resolution, binding choices, schema reference environment (including anchors and dynamic scope), and the selected binding's data, the source it names and whatever those refer to. Removing apparently unused members alone does not prove this: the resulting document must be conformant and preserve the behavior the caller needs. This interface does not prescribe a generic document-slicing algorithm.
+Because the document is a value, the caller may construct a smaller document before sending it. Such a document must preserve which operation the name identifies, the binding choices, the schema reference environment (including anchors and dynamic scope), and the selected binding's data, the source it names and whatever those refer to. Removing apparently unused members alone does not prove this: the resulting document must be conformant and preserve the behavior the caller needs. This interface does not prescribe a generic document-slicing algorithm.
 
 ## Publication boundary
 
@@ -30,14 +30,14 @@ These operations are offered for voluntary adoption under the
 [publication boundary](../#publication-boundary). The document carrier is not a
 conformance certificate. Admission of partially invalid documents, validation
 preparation timing, caching, recovery and error precedence on malformed requests
-are implementation policy. The described name resolution still follows OpenBindings.
+are implementation policy. Operation identification follows OpenBindings §5.1.
 
 ## What an operation invoker does
 
 The operation describes the following capability. These points describe the
 caller-facing meaning, not a required execution pipeline:
 
-1. **Resolves the name or key.** An `operation` name resolves across the flat key-and-alias namespace (OpenBindings §5.1) to the operation and a selected binding; a `binding` key resolves to that binding, and the operation is derived from it. Bindings are found by the resolved operation key, not the alias used to reach it.
+1. **Identifies the operation.** An `operation` name identifies the operation whose key or alias it matches in the flat namespace (OpenBindings §5.1). A `binding` key names a specific binding whose `operation` gives the operation's key. In either case the operation's bindings are those whose `operation` holds that key.
 2. **Resolves a binding** (operation-key case). The candidate set is the operation's bindings whose sources' kinds the invoker can act on. The contract follows caller policy and each binding's kind without inventing a ranking:
    - an explicit `binding` key is used directly;
    - when the caller supplies an ordered `selection`, the first listed binding the invoker can act on is used. The list passes over only what the invoker cannot act on, the one fact a caller may not know. Every listed key must name one of the operation's bindings, and the list never falls back to a binding it does not name: a key that names no binding of the operation, or a list with none the invoker can act on, fails with `ERR_BINDING_NOT_FOUND`;
@@ -47,7 +47,7 @@ caller-facing meaning, not a required execution pipeline:
 
    `preference`, `deprecated`, key order, and implementation registration order do not silently choose among alternatives. An application may apply any policy it owns, then express the result through an explicit binding or an ordered selection.
 3. **Validates values against the operation's schemas.** Each input value is checked before forwarding and each successful output value before relaying, where that side declares a schema. Validity follows [OpenBindings §5.5](https://github.com/openbindings/spec/blob/release/0.2/openbindings.md#55-schemas): JSON Schema 2020-12, `format` as annotation where assertion is optional, ECMA-262 patterns with Unicode semantics, and the OBI reference environment. An established mismatch is `ERR_OPERATION_VALIDATION_FAILED`; a check that cannot give a verdict is `ERR_SCHEMA_UNRESOLVED`. Neither permits forwarding that value as validated. An absent schema states no constraint: values on that side are forwarded without a validation claim. No whole-graph readiness check is required.
-4. **Drives the binding invocation,** forwarding the document, the selected binding's key, and caller context. The binding invoker applies any kind-defined adaptation. The operation invoker preserves the binding invoker's frame ordering and operation-value payloads, subject to step 3's validation. An unsuccessful terminal frame remains unsuccessful; `CONTEXT_REQUIRED` details and opaque application failure data are relayed unchanged without output-schema validation. This layer may terminate with its own resolution or validation failure, but does not apply a second transformation.
+4. **Drives the binding invocation,** forwarding the document, the selected binding's key, and caller context. The binding invoker applies any kind-defined adaptation. The operation invoker preserves the binding invoker's frame ordering and operation-value payloads, subject to step 3's validation. An unsuccessful terminal frame remains unsuccessful; `CONTEXT_REQUIRED` details and opaque application failure data are relayed unchanged without output-schema validation. This layer may also terminate with an error identifying the operation, selecting a binding or validating a value. It applies no second transformation.
 
 ## Which binding was selected
 
@@ -55,9 +55,9 @@ The caller may not know which binding a name or a `selection` reaches, so the
 invoker says. The first frame it emits once it has selected a binding carries
 that binding's key as `binding`, whatever the frame is: an `output`, an
 `input_closed`, the terminal frame, or a `CONTEXT_REQUIRED` error before any
-output. No other frame carries it, and an invocation that ends before a binding
-is selected, as with a resolution failure, names none. `preflightOperation`
-names the binding it selected the same way.
+output. No other frame carries it. An invocation that ends before a binding is
+selected names none, for example when the name identifies no operation.
+`preflightOperation` names the binding it selected the same way.
 
 This is what lets a caller follow the [context document's](../context/) advice
 and keep context by the exact source entry it was acquired for: the selected
@@ -80,7 +80,7 @@ by ending the exchange that carries the frames; there is no cancel frame. An int
 
 ## Context is forwarded, not reinterpreted
 
-The operation invoker forwards the supplied context to the resolved binding invocation. A `CONTEXT_REQUIRED` challenge from that invocation that the implementation does not resolve propagates unchanged, on a frame that names the selected binding, so a caller can acquire what the challenge's schema describes and start a new operation attempt without learning protocol-specific details. The challenge itself stays `{message, schema}`. Acquisition and deciding whether to make another attempt are caller policy; the [context document](../context/) defines the challenge.
+The operation invoker forwards the supplied context to the resolved binding invocation. A `CONTEXT_REQUIRED` challenge from that invocation that the implementation does not resolve propagates unchanged, on a frame that names the selected binding, so a caller can acquire what the challenge's schema describes and start a new operation attempt without learning protocol-specific details. The `error.data` member of that frame carries the `ContextChallenge` object, `{message, schema}`. Acquisition and deciding whether to make another attempt are caller policy; the [context document](../context/) defines the challenge.
 
 The contract does not prescribe where acquisition runs, what triggers it, or whether context is stored. A monolithic runtime may compose selection, acquisition, and protocol invocation in one process; a distributed system may place them in separate services. The observable requirement is the same: the operation layer does not reinterpret binding-specific context and does not broaden the challenge's scope.
 
@@ -92,11 +92,11 @@ for one call, carried by `binding` or `selection` in the invocation input.
 
 ## Operation-invoker-owned errors
 
-This interface owns only the codes required by its resolution and validation mechanics, and it reports binding invocation's `ERR_BINDING_NOT_FOUND` with a broader meaning. Their spellings and meanings are reserved:
+This interface owns only the codes it needs to identify the operation, select a binding and validate values. It also reports binding invocation's `ERR_BINDING_NOT_FOUND` with a broader meaning. Their spellings and meanings are reserved:
 
 | Code | Meaning |
 |---|---|
-| `ERR_OPERATION_NOT_FOUND` | The requested operation name cannot be resolved. |
+| `ERR_OPERATION_NOT_FOUND` | The requested name identifies no operation. |
 | `ERR_BINDING_NOT_FOUND` | The explicit binding, or a key in `selection`, names no binding of the operation, or no invocable binding remains among those allowed. Binding invocation owns this code for a key that names no binding in the document; this interface reports it with the broader meaning. |
 | `ERR_BINDING_SELECTION_REQUIRED` | Multiple invocable bindings remain and the caller supplied neither `binding` nor `selection`. Its `data` is `{"candidates": [...]}`, the keys of the invocable bindings that remain, each once; their order carries no preference. |
 | `ERR_OPERATION_VALIDATION_FAILED` | An input or output value violates the operation's governing schema. |
@@ -110,13 +110,13 @@ vocabulary for bindings or protocols.
 
 ### preflightOperation
 
-`preflightOperation` resolves the named operation or binding with invocation's selection rules and preflights the selected binding under the [binding-invoker contract](../binding-invoker/README.md#preflightbinding). Its result names the selected binding as `binding` and carries that binding's answer, the challenge or `null`, as `challenge`:
+`preflightOperation` uses the same rules as invocation to identify the operation and select the binding. It preflights that binding under the [binding-invoker contract](../binding-invoker/README.md#preflightbinding). Its result names the selected binding as `binding` and carries that binding's answer, a `ContextChallenge` or `null`, as `challenge`:
 
 ```json
 {"binding": "repeatText", "challenge": null}
 ```
 
-A resolution failure completes with this interface's own resolution code and is not the binding's answer. Preflight does not pin a later selection: an invocation is a separate attempt, and its first frame names the binding it selected.
+If the name identifies no operation or the invoker cannot select a binding, preflight completes with the corresponding operation-invoker error code before the binding can answer. Preflight does not pin a later selection: an invocation is a separate attempt, and its first frame names the binding it selected.
 
 ## Capability boundary
 
@@ -127,7 +127,7 @@ copy strategy, context store, schema compiler or network implementation.
 
 ## Relationship to the binding invoker
 
-The operation-invoker semantics compose with the binding-invoker semantics: after resolution, the document and the selected binding's key drive invocation, while the operation layer validates values against the operation's schemas. An implementation may layer the two components or fuse them behind one service. The two contracts do not require a particular process architecture.
+Once the binding is known, the document and that binding's key drive binding invocation. The operation invoker validates values against the operation's schemas. An implementation may layer the two components or fuse them behind one service. The two contracts do not require a particular process architecture.
 
 ## Walkthrough: document addressing
 

@@ -60,10 +60,11 @@ Schemas the operations share sit in `schemas`. The specification makes no
 claim about what source or binding data means, what it refers to or how; each
 kind defines that, and these interfaces say nothing about it either: they
 exchange documents and keys. A binding invoker receives the whole document and
-the key of the binding to run; an operation invoker resolves a name in the same
-document and forwards the document and the selected binding key; a source
-puller receives the document and the key of the source to pull. Locations,
-selectors and value adaptations have only the meaning their kind gives them.
+the key of the binding to run. An operation invoker identifies an operation by
+name in the same document and forwards the document and the selected binding
+key. A source puller receives the document and the key of the source to pull.
+Locations, selectors and value adaptations have only the meaning their kind
+gives them.
 
 Support is per exact kind and per operation. The kind descriptor answers which
 kinds an implementation reads and for which operations, named by their keys,
@@ -86,7 +87,7 @@ Interface **names** carry no `openbindings.` prefix: the `name` field is a label
 
 - `software-descriptor/0.2.json` — base software descriptor contract. Defines the canonical `describe` operation and `SoftwareIdentity` schema for self-identifying software. Generic capability.
 - `binding-invoker/0.1.json` — binding invoker contract. Defines `invokeBinding` and the `preflightBinding` preflight for components that invoke bindings whose sources' kinds they can act on. `invokeBinding` takes a whole OBI and the key of the binding to run, and is a typed bidirectional I/O operation: the caller streams `BindingInvokerInputFrame` messages in (`open`, `input`*, optional idempotent `close`) and the service streams `BindingInvokerOutputFrame` messages back (`output`/`input_closed`* terminated by `complete` or `error`). The frame protocol covers unary, server-streaming, client-streaming, and bidirectional bindings under one shape. (A new contract for spec 0.2.0, so its own version starts at 0.1; it supersedes the unrelated-by-shape `openbindings.binding-executor` 0.1.0.)
-- `operation-invoker/0.1.json` — operation invoker contract. Builds on `binding-invoker`: `invokeOperation` resolves an operation name (or a binding key) in an OBI, requires a caller choice when several invocable bindings remain, validates values against the operation's schemas, then performs kind-governed binding invocation, naming the binding it selected; `preflightOperation` is the preflight. Same frame protocol as `invokeBinding`, with the resolution and validation semantics on top.
+- `operation-invoker/0.1.json` — operation invoker contract. Builds on `binding-invoker`. For `invokeOperation`, a name identifies an operation in an OBI, or a binding key names a binding directly. The invoker requires a caller choice when several invocable bindings remain, validates values against the operation's schemas, then performs kind-governed binding invocation, naming the binding it selected. `preflightOperation` is the preflight. Both invokers use the same frame protocol.
 - `source-puller/0.1.json` — source puller contract. Defines `pullSource` for components that read one source an OBI names, under the source's kind, and add what it offers as operations, schemas and bindings naming the source, such as an OpenAPI document read by an OpenAPI kind. A pull returns those additions with a report: what it added and which other additions each binding's data needs, whether an added binding reused an operation the document already had, each entry the source accounts for (its bindings, the schemas it offers that the document already has, the source entry itself) as current, stale (with a proposed replacement and the class of the change), unmatched or unassessed (the puller could not judge it), and what it left out and why. A complete pull is a named condition on that report that callers apply. Reading a result and discarding it is how a caller sees what a source offers.
 - `kind-descriptor/0.1.json` — kind descriptor contract. Defines `listKinds`, `describeKind` and `checkSource` for components that read kinds: which kinds, for which operations (named by their keys), what each kind's source data and binding data look like, what its check does, and the entry a kind stands behind for a proposed source. It is how an application adds a source without knowing a kind's name or shape in advance, and the one place the question "which kinds does this implementation read" is answered.
 - `document-store/0.1.json` — generic store of named JSON documents (`get`/`set`/`delete` over an opaque key and a whole JSON object, in the document-database sense). Generic capability; a runtime may use one to hold binding context, but the store knows nothing about context. (Replaces the spec-0.1.0 `context-store`, which baked the context meaning into the store.)
@@ -122,7 +123,7 @@ They compose rather than overlap:
 - **kind-descriptor** sits before authoring: it says which kinds an implementation reads and for which operations, describes each kind's two data shapes so an application can prompt for a source entry, and checks a proposed entry into the one the kind stands behind.
 - **source-puller** sits at authoring time: it reads one source a document names, adds operations, schemas and bindings for what is not yet bound, and reports how the entries already there compare with the source.
 - **binding-invoker** runs one named binding of a document. When required context is absent, it raises `CONTEXT_REQUIRED` before output or effects, carrying the **context** document's challenge. A surrounding runtime may acquire what the challenge's schema describes, may keep it in a **document-store** or elsewhere, and may start a new attempt. The interface requires no store or process architecture.
-- **operation-invoker** builds on it: hand it an OBI and an operation name (or a binding key) and it resolves the name, refuses unresolved choice among several invocable bindings, validates values against the operation's schemas, and performs kind-governed binding invocation. An implementation may compose an actual binding-invoker component or fuse the same semantics.
+- **operation-invoker** builds on it. The caller supplies an OBI and a name identifying an operation or a key naming a binding directly. The invoker requires a caller choice when several invocable bindings remain, validates values against the operation's schemas, and performs kind-governed binding invocation. An implementation may compose an actual binding-invoker component or fuse the same semantics.
 - **software-descriptor** is a universal add-on any of the above MAY also implement, so tooling can ask "what is this?" uniformly.
 - **delegate-manager** manages by-value OBI registrations for explicit application-owned roles. A role advertises complete accepted interfaces; admission establishes correspondence for one whole alternative and refuses only on a contradiction its comparison establishes. The application owns eligibility, scoped configuration and selection. Registration does not authorize secret disclosure or enroll unrequested capabilities.
 - **token-provider** is the supply half of the credential seam whose demand half lives in binding-invoker and operation-invoker: those contracts define how a runtime discovers that an invocation *needs* a credential (`CONTEXT_REQUIRED`, carrying the context document's challenge whose schema describes the credential); token-provider names the operations that *produce* one. Neither half references the other — the contract is adoptable by services that have never heard of the invoker pattern — but a runtime may compose them, turning one operation's outputs into other operations' prerequisites (an application acquiring a challenge's value from a token service does exactly this). Composition carries one non-negotiable rule, stated in the contract and its README: correspondence tells a runtime *which* operation on a provider mints, never *whether* to send it a credential — the recipient of a secret is always explicit caller configuration, never a key match, a delegate registration, or a discovery result.
@@ -167,11 +168,12 @@ should check:
    `ERR_FRAME_PROTOCOL`, `ERR_TRANSPORT_CLOSED`, `ERR_REFUSED`,
    `ERR_EXECUTION_FAILED`. Its README defines each; the spellings are reserved
    and no other authority may redefine them.
-2. **[operation-invoker](operation-invoker/)** owns the codes its resolution
-   and validation mechanics require: `ERR_OPERATION_NOT_FOUND`,
-   `ERR_BINDING_SELECTION_REQUIRED`, `ERR_OPERATION_VALIDATION_FAILED`,
-   `ERR_SCHEMA_UNRESOLVED`. It also reports `ERR_BINDING_NOT_FOUND` with the
-   broader meaning that binding-invoker's README acknowledges: an explicit or
+2. **[operation-invoker](operation-invoker/)** owns the codes for identifying
+   the operation, selecting a binding and validating values. These are
+   `ERR_OPERATION_NOT_FOUND`, `ERR_BINDING_SELECTION_REQUIRED`,
+   `ERR_OPERATION_VALIDATION_FAILED` and `ERR_SCHEMA_UNRESOLVED`. It also reports
+   `ERR_BINDING_NOT_FOUND` with the broader meaning that binding-invoker's
+   README acknowledges: an explicit or
    listed key names no binding of the operation, or no invocable binding
    remains among those allowed.
 3. **A kind's definition**, whether written or code-defined, may define codes for bindings of that kind, with the same standing. No `openbindings.*` binding-specification

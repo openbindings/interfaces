@@ -117,7 +117,7 @@ the document that the data names, is the kind's definition, disclosed through
 A kind that needs values it was not given, as when a description sits behind
 sign-in, answers with the [context document's](../context/) challenge in place
 of an entry, `{"challenge": {message, schema}}` (the contract's
-`ContextChallengeResult` carrying `ContextRequiredDetails`); a later call
+`ContextChallengeResult` carrying `ContextChallenge`); a later call
 supplies the values as `context`. That answer is the check's own output, not
 an unsuccessful completion. When a check is reached through a binding,
 `CONTEXT_REQUIRED` from that invocation means only that the service performing

@@ -244,6 +244,16 @@ cannot judge remain uncertain. Absence gives no such assurance. The kind's
 `reasonCode` and `message` still say why the entry is `unassessed`. The pull
 remains incomplete. Callers decide what a result must satisfy.
 
+`notices`, when present, lists one or more facts about the source that bear
+on this entry. Any status may carry notices, including `current`. Each has
+the kind's stable namespaced `code`, a nonempty `message` stating the source
+fact, and optional `details` holding kind-specific evidence. A notice changes
+no status, proposal, completeness or authored field. For example, when the
+source marks a bound target deprecated, the binding's entry can report that
+fact. The `deprecated` fields on the operation and binding express the
+author's own recommendation (OpenBindings §5.1 and §5.3). A `current` entry
+carries no `reasonCode`, `message` or `details` of its own.
+
 `references`, on a binding's entry, lists what its data refers to in the input
 document, as labels, `schemas/<key>`, or `operations/<key>/input` or `/output`,
 and is absent when it refers to nothing there. Only the kind can see inside
@@ -565,7 +575,13 @@ Pulling `text` into it adds only `length`:
       {"binding": "countText", "operation": "count"}
     ],
     "existing": [
-      {"binding": "repeatText", "status": "current"},
+      {
+        "binding": "repeatText",
+        "status": "current",
+        "notices": [
+          {"code": "example.target-deprecated", "message": "The source marks the echo target deprecated."}
+        ]
+      },
       {
         "binding": "shoutText",
         "status": "unmatched",
@@ -577,7 +593,8 @@ Pulling `text` into it adds only `length`:
 }
 ```
 
-`repeatText` is `current`, so nothing is added for `echo`. `shoutText` is
+`repeatText` is `current`, so nothing is added for `echo`. Its notice reports
+the source's deprecation of that target. `shoutText` is
 `unmatched`; keeping, changing or removing it is the caller's decision. The
 result is a complete pull. The JSON interface carries this request and result
 as `pullSource.examples.existingTextTools`.

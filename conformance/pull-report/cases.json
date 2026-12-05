@@ -244,7 +244,7 @@
       "completePull": true
     },
     {
-      "description": "Current and unmatched existing bindings add nothing",
+      "description": "Current and unmatched existing bindings add nothing even when the source marks the current binding's target deprecated",
       "interface": {
         "openbindings": "0.2.0",
         "operations": {
@@ -284,7 +284,16 @@
         "existing": [
           {
             "binding": "getUser.api",
-            "status": "current"
+            "status": "current",
+            "notices": [
+              {
+                "code": "example.target-deprecated",
+                "message": "The source marks getUser deprecated.",
+                "details": {
+                  "target": "getUser"
+                }
+              }
+            ]
           },
           {
             "binding": "getLegacy.api",

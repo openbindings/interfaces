@@ -371,6 +371,10 @@
                     "type": "object",
                     "description": "Kind-specific structured evidence about a stale, unmatched or unassessed entry.",
                     "additionalProperties": true
+                },
+                "judgedPartsCurrent": {
+                    "const": true,
+                    "description": "Only on an unassessed entry. The puller found every part it judged current. Only parts it cannot judge remain uncertain. Absence gives no such assurance. The entry keeps the kind's reasonCode and the pull remains incomplete. Callers decide what the finding means for them."
                 }
             },
             "required": [
@@ -430,14 +434,16 @@
                                 "change": false,
                                 "reasonCode": false,
                                 "message": false,
-                                "details": false
+                                "details": false,
+                                "judgedPartsCurrent": false
                             }
                         },
                         {
                             "properties": {
                                 "status": {
                                     "const": "stale"
-                                }
+                                },
+                                "judgedPartsCurrent": false
                             },
                             "required": [
                                 "proposal",
@@ -450,7 +456,8 @@
                                     "const": "unmatched"
                                 },
                                 "proposal": false,
-                                "change": false
+                                "change": false,
+                                "judgedPartsCurrent": false
                             }
                         },
                         {

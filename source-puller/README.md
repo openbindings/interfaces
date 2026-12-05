@@ -238,6 +238,12 @@ An entry that differs only through a target the report does not account for
 is `unassessed`, since nothing the puller would write at the entry carries the
 change. Binding data and source data compare as JSON values.
 
+Only an `unassessed` entry may carry `judgedPartsCurrent`. When present, it is
+`true`. The puller found every part it judged current, and only the parts it
+cannot judge remain uncertain. Absence gives no such assurance. The kind's
+`reasonCode` and `message` still say why the entry is `unassessed`. The pull
+remains incomplete. Callers decide what a result must satisfy.
+
 `references`, on a binding's entry, lists what its data refers to in the input
 document, as labels, `schemas/<key>`, or `operations/<key>/input` or `/output`,
 and is absent when it refers to nothing there. Only the kind can see inside

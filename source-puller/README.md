@@ -213,6 +213,8 @@ still applies when that entry is accounted for.
   fidelity, such as an approximated schema; an addition that lost fidelity
   twice lists both. The addition is still an added path; the losses mark what
   it does not represent exactly.
+- `notices` (`[{code, message, details?}]`), when present, lists one or more
+  facts about the source that bear on the added binding.
 
 ### Existing
 
@@ -245,9 +247,10 @@ cannot judge remain uncertain. Absence gives no such assurance. The kind's
 remains incomplete. Callers decide what a result must satisfy.
 
 `notices`, when present, lists one or more facts about the source that bear
-on this entry. Any status may carry notices, including `current`. Each has
-the kind's stable namespaced `code`, a nonempty `message` stating the source
-fact, and optional `details` holding kind-specific evidence. A notice changes
+on an added or existing entry. Any existing status may carry notices, including
+`current`. Each notice has the kind's stable namespaced `code`, a nonempty
+`message` stating the source fact, and optional `details` holding kind-specific
+evidence. A notice changes
 no status, proposal, completeness or authored field. For example, when the
 source marks a bound target deprecated, the binding's entry can report that
 fact. The `deprecated` fields on the operation and binding express the

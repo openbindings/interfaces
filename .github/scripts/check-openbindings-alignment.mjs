@@ -662,6 +662,7 @@ const stale = { binding: 'b', status: 'stale', change: 'non-breaking' };
 const unmatched = { binding: 'b', status: 'unmatched' };
 const unassessed = { binding: 'b', status: 'unassessed', reasonCode: 'example.external', message: 'The source refers to an external schema.' };
 const notice = { code: 'example.target-deprecated', message: 'The source marks the target deprecated.' };
+accepts(added, { ...addedBinding, notices: [notice] });
 for (const entry of [current, { ...stale, proposal: { data: null } }, unmatched, unassessed]) {
   accepts(existing, { ...entry, notices: [notice] });
   accepts(existing, { ...entry, notices: [notice], judgedPartsCurrent: true }, entry.status === 'unassessed');
@@ -673,6 +674,7 @@ for (const fields of [{ reasonCode: 'example.external' }, { message: 'm' }, { de
   accepts(existing, { ...current, notices: [notice], ...fields }, false);
 }
 for (const notices of [[], notice, [null], [{ message: 'm' }], [{ code: 'c' }], [{ ...notice, code: '' }], [{ ...notice, message: '' }], [{ ...notice, details: null }]]) {
+  accepts(added, { ...addedBinding, notices }, false);
   accepts(existing, { ...current, notices }, false);
 }
 for (const entry of [

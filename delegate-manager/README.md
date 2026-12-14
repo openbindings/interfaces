@@ -112,8 +112,9 @@ requirements that shape comparison cannot prove. Admission may therefore also
 require separately established application-specific qualifications. A structural
 match never proves durability, behavior, availability, or security.
 
-A provider's name or alias correspondence is its compatibility claim. The
-manager proceeds on that claim and refuses admission only on a contradiction
+By registering for a role, a provider adopts the catalog convention.
+A match to a required key by key or alias claims that operation for the role.
+The manager proceeds on that claim and refuses admission only on a contradiction
 its comparison establishes; a comparison it cannot decide leaves the claim
 standing and is reported as such, never counted as a failed check. No
 particular comparison algorithm is mandated by this interface. Each interface keeps its own schema

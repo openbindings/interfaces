@@ -200,8 +200,9 @@ example, a local operation named `kinds` can carry:
 {"aliases": ["openbindings.kind-descriptor.listKinds"]}
 ```
 
-That fragment is an alias declaration, not a complete operation or OBI. The
-shared name is the author's correspondence claim, not proof of behavior.
+This fragment declares an alias. Under the catalog's adoption convention,
+the shared name carries a correspondence claim. Behavior needs independent
+verification.
 Correspondence is per operation: an implementation may carry `listKinds` and
 `describeKind` without `checkSource`, and its descriptions then carry no
 `check`.

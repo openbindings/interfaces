@@ -171,6 +171,27 @@ evidence offered by the producer, not verification of its claim.
 `limitation` (`{code, message, details?}`) explains what may be missing and
 why; an exhaustive report carries none.
 
+### Reading labels
+
+The following convention applies to input locations in an omitted entry's
+`existing`, `alsoIdentifies` and `through`, and an existing entry's
+`references`. Each location is a JSON Pointer with its first slash omitted.
+Encode a tilde in a key as `~0` and a slash as `~1`, in that order. Percent
+signs remain literal. Split into tokens before decoding them. Reject
+malformed escapes and unexpected path segments.
+
+| Location | Meaning |
+| --- | --- |
+| `operations/a/input` | The input of operation `a` |
+| `operations/a~1input` | The operation named `a/input` |
+| `operations/a~01input` | The operation named `a~1input` |
+| `schemas/a%2Fb` | The schema named `a%2Fb` |
+
+Ordinary key fields carry the literal key. Entry-only labels in `item` and
+`uses` carry the literal key after the first slash. All these spellings agree
+for keys admitted by the earlier ASCII name grammar. Use a puller that
+supports this convention when a key contains a slash or tilde.
+
 ### Schema comparisons
 
 The comparisons for reuse and for existing entries use the same reference
@@ -742,6 +763,7 @@ example, a local operation named `pull` can carry:
 {"aliases": ["openbindings.source-puller.pullSource"]}
 ```
 
-That fragment is an alias declaration, not a complete operation or OBI. The
-shared name is the author's correspondence claim, not proof of behavior. Which
+This fragment declares an alias. Under the catalog's adoption convention,
+the shared name carries a correspondence claim. Behavior needs independent
+verification. Which
 kinds an implementation can pull is not queryable through this interface.

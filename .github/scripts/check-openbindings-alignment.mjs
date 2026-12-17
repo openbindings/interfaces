@@ -243,6 +243,11 @@ for (const [role, prefix, request] of [
     accepts(outputFrame, { ...frame, binding: 'b' }, selecting);
     accepts(outputFrame, { ...frame, binding: '' }, false);
   }
+  // Inner invocation messages are ordinary values. Their interpretation belongs to the recipient.
+  accepts(inputFrame, { kind: 'input', value: { kind: 'input', value: { name: 'Alice' } } });
+  accepts(outputFrame, { kind: 'output', value: { kind: 'error', error: { code: 'example.failed' } } });
+  accepts(outputFrame, { kind: 'output', value: 7, unvalidated: 'ERR_SCHEMA_UNRESOLVED' }, false);
+  accepts(inputFrame, { kind: 'decision', choice: 'proceed' }, false);
   for (const frame of [null, [], {}, { kind: 'unknown' }, { kind: 'output' }, { kind: 'complete', value: null }, { kind: 'error' }, { kind: 'error', error: { code: '' } }]) {
     accepts(outputFrame, frame, false);
   }

@@ -1,6 +1,6 @@
 # Operation Invoker
 
-An operation invoker invokes an operation described by an OpenBindings interface document. An operation name identifies the operation in the document, and the invoker selects one of its bindings. The caller can also name a binding directly by key. In either case the invoker validates values against the operation's schemas and drives the underlying [binding invoker](../binding-invoker/).
+An operation invoker identifies an operation in a supplied OpenBindings interface document and selects a binding. The caller may also name a binding directly. The invoker then drives [binding invocation](../binding-invoker/).
 
 This is a reusable invocation contract, not a requirement of OpenBindings. Conformance is claimed and versioned independently of OpenBindings conformance and of every kind definition.
 
@@ -8,17 +8,17 @@ The two invokers share one frame protocol.
 
 ## Running a binding vs invoking an operation
 
-Both interfaces receive the document. The real distinction is what each does with it. The binding invoker runs one named binding, with no selection and no validation. The operation invoker identifies the operation by its key or an alias, selects among its bindings, and validates values against the operation's schemas.
+Both interfaces receive the document. The binding invoker runs the binding named by the caller. The operation invoker can resolve an operation key or alias and select a binding on the caller's behalf.
 
 | | Binding invoker | Operation invoker |
 |---|---|---|
 | **Opens with** | `interface` + `binding` key | `interface` + `operation` name **or** `binding` key |
 | **Identifies an operation by name?** | No: the key names one binding | Yes: an operation key or any of its aliases |
 | **Selects a binding?** | No, it runs the one it is given | Yes (when addressed by operation name) |
-| **Validates values?** | No: exchanges caller-facing values and applies kind-defined adaptation | Yes, against the operation's input and output schemas |
+| **Assess operation values?** | No assessment required | No assessment required |
 | **Context** | Consumes supplied context and may challenge for missing requirements | Forwards supplied context and propagates binding challenges |
 
-An explicit `binding` key here bypasses selection but not validation.
+An explicit `binding` key bypasses selection.
 
 The `interface` in the open frame is the document itself, carried inline, never a pointer into a store or registry. An interface that is stored nowhere (built mid-pipeline, held only in memory) invokes exactly like a published one.
 
@@ -28,8 +28,8 @@ Because the document is a value, the caller may construct a smaller document bef
 
 These operations are offered for voluntary adoption under the
 [publication boundary](../#publication-boundary). The document carrier is not a
-conformance certificate. Admission of partially invalid documents, validation
-preparation timing, caching, recovery and error precedence on malformed requests
+conformance certificate. Admission of partially invalid documents, caching,
+recovery and error precedence on malformed requests
 are implementation policy. Operation identification follows OpenBindings §5.1.
 
 ## What an operation invoker does
@@ -46,8 +46,15 @@ caller-facing meaning, not a required execution pipeline:
    - several candidates fail with `ERR_BINDING_SELECTION_REQUIRED`, whose data lists them.
 
    `preference`, `deprecated`, key order, and implementation registration order do not silently choose among alternatives. An application may apply any policy it owns, then express the result through an explicit binding or an ordered selection.
-3. **Validates values against the operation's schemas.** Each input value is checked before forwarding and each output value before relaying, where that side declares a schema. Validity follows [OpenBindings §5.5](https://github.com/openbindings/spec/blob/release/0.2/openbindings.md#55-schemas): JSON Schema 2020-12, `format` as annotation where assertion is optional, ECMA-262 patterns with Unicode semantics, and the OBI reference environment. An established mismatch is `ERR_OPERATION_VALIDATION_FAILED`; a check that cannot give a verdict is `ERR_SCHEMA_UNRESOLVED`. Neither permits forwarding that value as validated. An input value that does not pass is not forwarded, and the invocation ends with that error. An output value that does not pass is relayed unchanged, with that code as the frame's `unvalidated` member, and the invocation goes on: the service has already answered, and what to do with a value its description did not foresee is the caller's decision. An absent schema states no constraint: values on that side are forwarded without a validation claim. No whole-graph readiness check is required.
-4. **Drives the binding invocation,** forwarding the document, the selected binding's key, and caller context. The binding invoker applies any kind-defined adaptation. The operation invoker preserves the binding invoker's frame ordering and operation-value payloads, subject to step 3's validation. An unsuccessful terminal frame remains unsuccessful; `CONTEXT_REQUIRED` details and opaque application failure data are relayed unchanged without output-schema validation. This layer may also terminate with an error identifying the operation, selecting a binding or validating an input value. It applies no second transformation.
+3. **Drives binding invocation.** Forward the document, selected key and supplied context. The binding applies kind-defined adaptation. Preserve frame order and value payloads. Relay unsuccessful terminals, context challenges and opaque application failure data unchanged.
+
+## Assessing values separately
+
+Invocation reports what happened during the exchange. It does not establish whether a value satisfies the operation's schema. The [author claims](https://github.com/openbindings/spec/blob/release/0.2/openbindings.md#53-bindings) still apply to each value. A caller can assess an input before sending it and each output as it arrives, using the operation's own schema environment. A failed check and an inability to decide are different findings. A missing schema makes no assertion.
+
+An application can withhold an input or stop consuming outputs. A host can enforce its own admission policy. Neither decision changes the declared contract. A value outside the declared domain has no assurance of support. A binding can still refuse a value it cannot represent.
+
+When the invoked operation is itself an invoker, its frames travel as ordinary values. The receiving endpoint still interprets those frames and their order. Delivering an inner error successfully does not turn the inner result into a success.
 
 ## Which binding was selected
 
@@ -92,15 +99,13 @@ for one call, carried by `binding` or `selection` in the invocation input.
 
 ## Operation-invoker-owned errors
 
-This interface owns only the codes it needs to identify the operation, select a binding and validate values. It also reports binding invocation's `ERR_BINDING_NOT_FOUND` with a broader meaning. Their spellings and meanings are reserved:
+This interface owns only the codes it needs to identify the operation and select a binding. It also reports binding invocation's `ERR_BINDING_NOT_FOUND` with a broader meaning. Their spellings and meanings are reserved:
 
 | Code | Meaning |
 |---|---|
 | `ERR_OPERATION_NOT_FOUND` | The requested name identifies no operation. |
 | `ERR_BINDING_NOT_FOUND` | The explicit binding, or a key in `selection`, names no binding of the operation, or no invocable binding remains among those allowed. Binding invocation owns this code for a key that names no binding in the document; this interface reports it with the broader meaning. |
 | `ERR_BINDING_SELECTION_REQUIRED` | Multiple invocable bindings remain and the caller supplied neither `binding` nor `selection`. Its `data` is `{"candidates": [...]}`, the keys of the invocable bindings that remain, each once; their order carries no preference. |
-| `ERR_OPERATION_VALIDATION_FAILED` | An input value violates the operation's input schema. On an `output` frame's `unvalidated`, the output value violates the output schema; the invocation goes on. |
-| `ERR_SCHEMA_UNRESOLVED` | A schema check on an input value cannot give a verdict, so the value is not forwarded. On an `output` frame's `unvalidated`, the check on the output value gives no verdict; the invocation goes on. |
 
 Apart from `ERR_BINDING_SELECTION_REQUIRED`, these outcomes are code-only: this interface defines no `data` for them.
 Binding-invoker-owned failures and failures owned by the source's kind, if any,
@@ -127,7 +132,7 @@ copy strategy, context store, schema compiler or network implementation.
 
 ## Relationship to the binding invoker
 
-Once the binding is known, the document and that binding's key drive binding invocation. The operation invoker validates values against the operation's schemas. An implementation may layer the two components or fuse them behind one service. The two contracts do not require a particular process architecture.
+Once the binding is known, the document and that binding's key drive binding invocation. An implementation may layer the two components or fuse them behind one service. The two contracts do not require a particular process architecture.
 
 ## Walkthrough: document addressing
 
@@ -166,10 +171,8 @@ binding it selected:
 ]
 ```
 
-Here `repeat` declares string input and output
-schemas. A validity mismatch is described by `ERR_OPERATION_VALIDATION_FAILED`;
-inability to decide validity by `ERR_SCHEMA_UNRESOLVED`. Those meanings do not prescribe a schema
-compiler, validation preparation order, or caching strategy.
+Here `repeat` declares string input and output schemas. The caller can check
+each string independently of sending or receiving it.
 
 A missing binding choice, a context challenge, and an unsuccessful operation
 outcome are different reported facts. The consumer chooses what to do with them;

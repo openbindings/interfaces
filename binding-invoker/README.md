@@ -10,14 +10,19 @@ portable meaning. This contract supplies no new OpenBindings field for such beha
 
 ## Adoption and kind support
 
-The [publication boundary](../#publication-boundary) applies. These are voluntarily
-adopted operation descriptions; no native SDK or execution architecture is required.
-Which kinds an invoker reads is answered by the [kind descriptor](../kind-descriptor/),
-whose `listKinds` and `describeKind` an invoker implementation may carry beside
-this interface; a kind is supported for invocation when that listing names
-`openbindings.binding-invoker.invokeBinding` under it. Kind equality is exact,
-and support need not cover every case. An invoker that carries no descriptor
-is complete for invocation; a caller that cannot ask learns by attempting.
+In OpenBindings 0.2, an **invocation** is an attempt to carry out an operation
+through a realization. **Binding context** is additional information that
+realization needs. The specification prescribes no invocation pattern, context
+mechanism or format. This interface is one optional pattern for performing
+invocations, which this project offers outside the core specification under the
+[publication boundary](../#publication-boundary). No native SDK or execution
+architecture is required. Which kinds an invoker reads is answered by the
+[kind descriptor](../kind-descriptor/), whose `listKinds` and `describeKind` an
+invoker implementation may carry beside this interface. A kind is supported for
+invocation when that listing names `openbindings.binding-invoker.invokeBinding`
+under it. Kind equality is exact, and support need not cover every case. An
+invoker that carries no descriptor is complete for invocation, and a caller
+that cannot ask learns by attempting.
 
 ## Why it's called a *binding* invoker
 
@@ -31,29 +36,42 @@ The invoker reads the binding's data, the data of the source the binding names, 
 
 The `interface` member is the document itself, carried inline, never a pointer into a store or registry. Because it is a value, the caller may send a smaller document as long as it preserves the binding's meaning. This interface prescribes no slicing algorithm.
 
-Binding invocation exchanges caller-facing values. Context carries runtime
-prerequisites. Acquiring what the data refers to, caching, adaptation
+Binding invocation exchanges caller-facing values. Binding context carries
+runtime prerequisites. Acquiring what the data refers to, caching, adaptation
 implementation and preparation order are private implementation choices.
 There is no required binding-invoker component inside another service.
 
 ## Context
 
-A binding invocation usually needs more than the operation input: a credential,
-an approval, a configuration value the artifact does not supply. All of it is
-**context**. Context is opaque to this contract and broader than auth. The
-[context document](../context/) defines the context object, the challenge and
-the acquisition annotation; this section says how they apply to invocation.
+An invocation can supply operation inputs, receive operation outputs, and
+provide binding context for the binding it runs. Binding context is additional
+information that binding's realization needs, such as a credential, an approval
+or a configuration value the artifact does not supply. It is distinct from
+caller-facing operation values and from the document's source and binding
+declarations, and the source's kind interprets it. Binding context is opaque to
+this contract and broader than auth. The [context document](../context/)
+defines the context object, the challenge and the acquisition annotation. This
+section says how they apply to invocation.
+
+Relative to the operation the binding realizes, the `interface` and `binding`
+members and the `open` and `close` frames are invocation controls. They tell
+the invoker what to run and when caller input ends. They are neither values of
+that operation nor binding context. When that operation is itself an invoker
+operation, the frames for the inner invocation, controls included, are ordinary
+input and output values of that operation.
 
 ### Context carriage
 
-The caller provides one opaque context object on each attempt, by value. Where
-its values came from (the caller, a store, a credential broker, a previous
-challenge answered) is outside the contract. A runtime that combines several
-sources decides precedence before calling the invoker and supplies the
-resulting object. This interface defines no member of the object: its members
-are whatever a challenge's schema described or the caller knows the source's
-kind reads. How the kind uses a value, in a header, a cookie, a handshake,
-stays inside the kind's implementation.
+The opening payload's `context` member is optional. A binding can require
+context to proceed. A caller that supplies context sends one opaque context
+object by value, as that member, for that attempt alone. Where its values came
+from (the caller, a store, a credential broker, a previous challenge answered)
+is outside the contract. A runtime that combines several sources decides
+precedence before calling the invoker and supplies the resulting object. This
+interface defines no member of the object.
+Its members are whatever a challenge's schema described or the caller knows the
+source's kind reads. How the kind uses a value, in a header, a cookie, a
+handshake, stays inside the kind's implementation.
 
 A stateless remote invoker, an in-process invoker with application-managed
 credentials, and a runtime backed by a [`document-store`](../document-store/)
@@ -70,10 +88,10 @@ used, the resulting values enter the next attempt only through `context`.
 
 ## Context negotiation (CONTEXT_REQUIRED)
 
-A binding often needs context the caller has not supplied. The OBI document
-does not declare it. Instead the invoker discovers the need at call time and
-asks for it, so the same mechanism works for every kind and for prerequisites
-beyond auth.
+A binding often needs binding context the caller has not supplied. This
+interface does not depend on the document declaring that need. The invoker
+discovers the need at call time and asks for it, so the same mechanism works
+for every kind and for prerequisites beyond auth.
 
 When a binding cannot proceed because required context is missing,
 `invokeBinding` emits a terminal `error` frame with code `CONTEXT_REQUIRED` and
@@ -223,8 +241,8 @@ standard streams, an in-process channel, as the kind of the binding through
 which the caller reaches `invokeBinding` defines it. A caller cancels an
 invocation by ending that exchange the way its kind defines, for example by
 closing the HTTP stream or signalling the process. There is no cancel frame.
-`close` is not cancellation: it ends caller input, and outputs may still
-follow.
+A `close` frame ends caller input and does not cancel the invocation. Outputs
+and the terminal frame may still follow.
 
 Where the exchange can still deliver a terminal frame after the caller
 cancels, the invoker reports `ERR_CANCELLED`. An exchange that ends without a
@@ -379,8 +397,9 @@ One successful service exchange is:
 ]
 ```
 
-`close` ends caller input; `complete` reports successful invocation completion.
-A service could instead report an unsuccessful terminal outcome after an output:
+`close` ends caller input and does not cancel the invocation. Outputs and the
+terminal frame may follow. `complete` reports successful invocation completion. A service could instead report an
+unsuccessful terminal outcome after an output:
 
 ```json
 [
@@ -441,6 +460,6 @@ secret and nothing about how a caller stores it.
 
 The [operation-invoker examples](../operation-invoker/#walkthrough-document-addressing)
 open the same document by operation name, binding key or ordered selection,
-adding operation identification, binding selection and validation. Both interfaces
+adding operation identification and binding selection. Both interfaces
 use the same subsequent value and terminal meanings; neither prescribes a native
 handle or callback API.

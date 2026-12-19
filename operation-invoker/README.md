@@ -16,7 +16,7 @@ Both interfaces receive the document. The binding invoker runs the binding named
 | **Identifies an operation by name?** | No: the key names one binding | Yes: an operation key or any of its aliases |
 | **Selects a binding?** | No, it runs the one it is given | Yes (when addressed by operation name) |
 | **Assess operation values?** | No assessment required | No assessment required |
-| **Context** | Consumes supplied context and may challenge for missing requirements | Forwards supplied context and propagates binding challenges |
+| **Binding context** | Consumes supplied binding context and may challenge for missing requirements | Forwards supplied binding context and propagates binding challenges |
 
 An explicit `binding` key bypasses selection.
 
@@ -26,7 +26,9 @@ Because the document is a value, the caller may construct a smaller document bef
 
 ## Publication boundary
 
-These operations are offered for voluntary adoption under the
+OpenBindings 0.2 names invocation and binding context and prescribes no
+invocation pattern, context mechanism or format. These operations are one
+voluntary pattern outside the core specification, offered for adoption under the
 [publication boundary](../#publication-boundary). The document carrier is not a
 conformance certificate. Admission of partially invalid documents, caching,
 recovery and error precedence on malformed requests
@@ -46,7 +48,7 @@ caller-facing meaning, not a required execution pipeline:
    - several candidates fail with `ERR_BINDING_SELECTION_REQUIRED`, whose data lists them.
 
    `preference`, `deprecated`, key order, and implementation registration order do not silently choose among alternatives. An application may apply any policy it owns, then express the result through an explicit binding or an ordered selection.
-3. **Drives binding invocation.** Forward the document, selected key and supplied context. The binding applies kind-defined adaptation. Preserve frame order and value payloads. Relay unsuccessful terminals, context challenges and opaque application failure data unchanged.
+3. **Drives binding invocation.** Forward the document, selected key and supplied binding context. The binding applies kind-defined adaptation. Preserve frame order and value payloads. Relay unsuccessful terminals, context challenges and opaque application failure data unchanged.
 
 ## Assessing values separately
 
@@ -87,15 +89,25 @@ by ending the exchange that carries the frames; there is no cancel frame. An int
 
 ## Context is forwarded, not reinterpreted
 
-The operation invoker forwards the supplied context to the resolved binding invocation. A `CONTEXT_REQUIRED` challenge from that invocation that the implementation does not resolve propagates unchanged, on a frame that names the selected binding, so a caller can acquire what the challenge's schema describes and start a new operation attempt without learning protocol-specific details. The `error.data` member of that frame carries the `ContextChallenge` object, `{message, schema}`. Acquisition and deciding whether to make another attempt are caller policy; the [context document](../context/) defines the challenge.
+The operation invoker forwards the supplied binding context to the resolved binding invocation. A `CONTEXT_REQUIRED` challenge from that invocation that the implementation does not resolve propagates unchanged, on a frame that names the selected binding, so a caller can acquire what the challenge's schema describes and start a new operation attempt without learning protocol-specific details. The `error.data` member of that frame carries the `ContextChallenge` object, `{message, schema}`. Acquisition and deciding whether to make another attempt are caller policy; the [context document](../context/) defines the challenge.
 
 The contract does not prescribe where acquisition runs, what triggers it, or whether context is stored. A monolithic runtime may compose selection, acquisition, and protocol invocation in one process; a distributed system may place them in separate services. The observable requirement is the same: the operation layer does not reinterpret binding-specific context and does not broaden the challenge's scope.
 
 `CONTEXT_REQUIRED` is a negotiation signal, and its position is load-bearing: it arrives **before any `output` frame and before any observable operation side effect**, so a new attempt follows one that reported no operation output or effects. This does not claim that no protocol request was sent. A binding may re-challenge after supplied context proves unusable only while its governing rules can still prove that boundary; a native failure status is not sufficient evidence by itself. A necessary consequence is that context cannot be renegotiated **mid-stream**: once a streaming invocation has emitted outputs, a new requirement cannot surface as `CONTEXT_REQUIRED` on that same stream. An implementation may refresh expiring context internally; otherwise the invocation ends and a new one begins.
 
-Context members are whatever a challenge's schema described; this interface
-defines none. Choosing a binding is not context: it is the caller's instruction
-for one call, carried by `binding` or `selection` in the invocation input.
+An invocation can supply operation inputs, receive operation outputs, and
+optionally provide binding context for the selected binding. When supplied,
+binding context is one opaque `context` object for that attempt. Its members
+are whatever a challenge's schema described or the caller knows the source's
+kind reads. This interface defines none. Relative to the selected operation,
+the `interface`, `operation`, `binding` and `selection` members are invocation
+controls. They tell the invoker which operation to identify and which binding
+to run. Binding selection is the caller's instruction for one call, carried by
+`binding` or `selection` in the invocation input. Controls are neither values
+of the selected operation nor binding context. When the selected operation is
+itself an invoker operation, the frames for the inner invocation, controls
+included, are ordinary values of that operation, as
+[Assessing values separately](#assessing-values-separately) describes.
 
 ## Operation-invoker-owned errors
 
@@ -125,7 +137,7 @@ If the name identifies no operation or the invoker cannot select a binding, pref
 
 ## Capability boundary
 
-Context retains its kind-defined meaning. Caller binding selection is not
+Binding context retains its kind-defined meaning. Caller binding selection is not
 replaced by a private ranking. The operation adds no generic value transform.
 It describes the caller-facing exchange, not a required component topology,
 copy strategy, context store, schema compiler or network implementation.

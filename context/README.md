@@ -12,8 +12,9 @@ attempt promises about effects. This is version 0.1 of the document.
 Like the [schema-comparison profile](../schema-comparison/), it is a README-only
 entry: it defines no operations, has no versioned contract document, and is
 non-normative. Its conformance surface is this prose plus the corpus under
-[`conformance/context/`](../conformance/context/). It carries no OpenBindings
-vocabulary, so anything that performs work on a caller's behalf could adopt it.
+[`conformance/context/`](../conformance/context/). Its object, challenge and
+annotation carry no OpenBindings vocabulary, so anything that performs work on a
+caller's behalf could adopt it.
 
 ## Words
 
@@ -34,9 +35,19 @@ value is used once provided, in a header, a cookie, a handshake, an
 environment variable, stays inside the producer's implementation and never
 appears in the abstraction.
 
-Context is never part of an OpenBindings document. A document describes
-operations and how to reach them; what a particular caller must hold to be
-allowed through is discovered at call time.
+OpenBindings 0.2 names **binding context**, additional information for a
+realization that the source's kind interprets. It is distinct from caller-facing
+operation values and from source and binding declarations. The specification
+prescribes no context mechanism or format. The
+[binding invoker](../binding-invoker/) and the
+[operation invoker](../operation-invoker/) accept binding context as an
+optional `context` member of the opening payload. When supplied, it is one
+context object for that attempt. This is one voluntary pattern outside the core
+specification. In this pattern, what a particular caller must hold to be
+allowed through travels with the attempt that needs it and can be discovered at
+call time. A document
+can still describe an operation whose input carries a context object, as
+ordinary operation data.
 
 ## The challenge
 
@@ -142,28 +153,31 @@ next attempt carries the context object.
   before any observable effect of the requested operation; that pre-effect
   guarantee is the invoker's own promise. Its preflight returns the same
   challenge ahead of an attempt. The next attempt's opening payload carries
-  `context`.
-- The [operation invoker](../operation-invoker/) forwards context to the
-  binding it selects and relays a challenge unchanged.
+  `context`, the binding context for the binding it runs.
+- The [operation invoker](../operation-invoker/) forwards any supplied binding
+  context to the binding it selects and relays a challenge unchanged.
 - The [source puller](../source-puller/) answers with the challenge, as
   `{"challenge": {...}}` in place of additions and a report, when a kind needs
-  context to read a source. The source's context is part of the pull's input,
-  so the challenge is part of its output, not an unsuccessful completion; a
-  pull only reads, so it promises nothing about effects. The next call carries
-  `context`.
+  **source access context** to read a source. Source access context is what
+  reading or checking a source entry requires. It is part of the pull's input,
+  so the challenge is part of its output and the pull completes successfully.
+  A pull only reads, so it promises nothing about effects. The next call
+  carries `context`.
 - The [kind descriptor's](../kind-descriptor/) `checkSource` answers with the
-  challenge the same way, in place of an entry, when a kind needs context to
-  check a proposed source entry. A check that challenges promises what any
-  check does: it changes no document and performs none of the source's
+  challenge the same way, in place of an entry, when a kind needs source access
+  context to check a proposed source entry. A check that challenges promises
+  what any check does: it changes no document and performs none of the source's
   operations; `describeKind` discloses whether a check runs something the
   source data names. The next call carries `context`.
 
-When a pull or a check is itself reached through a binding, `CONTEXT_REQUIRED`
-from that invocation is the binding invoker's: the service performing the pull
-or the check needs context of its own, which the invocation's `context`
-carries. A caller can therefore tell the two apart: the source's challenge
-arrives as the operation's answer, the service's as its unsuccessful
-completion.
+When a pull or a check is itself reached through a binding, two contexts are in
+play. The invocation's `context` is binding context for the binding that
+reaches the service performing the pull or the check, and `CONTEXT_REQUIRED`
+from that invocation is the binding invoker's. Source access context travels
+inside the operation input as the pull's or the check's own `context` member,
+ordinary operation data to that binding. A caller tells the two apart by where
+the challenge arrives. The source's challenge arrives as the operation's
+answer, the service's as the invocation's unsuccessful completion.
 
 An adopter may say more about its own channel. It does not add members to the
 challenge, define context member names, or move acquisition into the contract.

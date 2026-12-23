@@ -50,6 +50,14 @@ jobs:
             ajv validate -s conformance/selection/fixture.schema.json -d "$f" --spec=draft2020
           done
 
+      - name: Validate message exchange fixtures
+        run: |
+          for f in conformance/exchange/*.json; do
+            [ "$f" = "conformance/exchange/fixture.schema.json" ] && continue
+            echo "validating $f"
+            ajv validate -s conformance/exchange/fixture.schema.json -d "$f" --spec=draft2020
+          done
+
       - name: Validate pull report fixtures
         run: ajv validate -s conformance/pull-report/fixture.schema.json -d conformance/pull-report/cases.json --spec=draft2020
 

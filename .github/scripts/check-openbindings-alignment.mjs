@@ -154,6 +154,34 @@ for (const addressedByOperation of [false, true]) {
   assert(ambiguousCases > 0, 'no ambiguous selection cases checked');
 }
 
+// The exchange corpus sends and expects the contracts' own frames. Only the
+// file about values that cannot be read may hold a frame outside the schemas.
+{
+  let frames = 0;
+  for (const file of readdirSync(resolve(root, 'conformance/exchange'))) {
+    if (!file.endsWith('.json') || file === 'fixture.schema.json') continue;
+    const { cluster, document, tests } = read(`conformance/exchange/${file}`);
+    assert.equal(`${cluster}.json`, file, `${file}: the cluster names the file`);
+    for (const [prefix, contract] of [['BindingInvoker', contracts.get('binding-invoker')], ['OperationInvoker', operationInvoker]]) {
+      const input = compile(contract, contract.schemas[`${prefix}InputFrame`]);
+      const output = compile(contract, contract.schemas[`${prefix}OutputFrame`]);
+      for (const test of tests) {
+        if (test.interface && contract !== operationInvoker) continue;
+        const sent = test.steps.flatMap((step) => step.open
+          ? [{ kind: 'open', input: { interface: document, ...step.open } }]
+          : step.send ? [step.send] : []);
+        const answered = test.steps.flatMap((step) => step.answer ?? []);
+        const outcome = test.expected.terminal;
+        if (outcome && (outcome.kind !== 'error' || outcome.error)) answered.push(outcome);
+        const invalid = [...sent.filter((frame) => !input(frame)), ...answered.filter((frame) => !output(frame))];
+        assert(cluster === 'unreadable-value' || invalid.length === 0, `${file}: ${test.description}: ${JSON.stringify(invalid)}`);
+        frames += sent.length + answered.length;
+      }
+    }
+  }
+  assert(frames > 0, 'no exchange frames checked');
+}
+
 // Examples are operation values, not required implementation traces. Check
 // the same public schemas a reader uses, including the OBI values they carry.
 let exampleValues = 0;

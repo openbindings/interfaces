@@ -1,0 +1,109 @@
+{
+  "cluster": "late-input",
+  "description": "Values the binding has not taken when it stops accepting input, or when the invocation ends, are discarded, and that is not an error.",
+  "document": {
+    "openbindings": "0.2.0",
+    "name": "Exchange fixture",
+    "operations": {
+      "take-one": {}
+    },
+    "sources": {
+      "fixture": {
+        "kind": "example.exchange@1"
+      }
+    },
+    "bindings": {
+      "take-one.fixture": {
+        "operation": "take-one",
+        "source": "fixture",
+        "data": "take-one"
+      }
+    }
+  },
+  "tests": [
+    {
+      "description": "values sent after the binding stopped accepting input do not fail the invocation",
+      "role": "service",
+      "steps": [
+        {
+          "open": {
+            "binding": "take-one.fixture"
+          }
+        },
+        {
+          "send": {
+            "kind": "input",
+            "value": 1
+          }
+        },
+        {
+          "await": "output"
+        },
+        {
+          "send": {
+            "kind": "input",
+            "value": 2
+          }
+        },
+        {
+          "send": {
+            "kind": "input",
+            "value": 3
+          }
+        },
+        {
+          "send": {
+            "kind": "close"
+          }
+        },
+        {
+          "release": true
+        }
+      ],
+      "expected": {
+        "outputs": [
+          1
+        ],
+        "terminal": {
+          "kind": "complete"
+        }
+      }
+    },
+    {
+      "description": "a close sent after the binding stopped accepting input does not either",
+      "role": "service",
+      "steps": [
+        {
+          "open": {
+            "binding": "take-one.fixture"
+          }
+        },
+        {
+          "send": {
+            "kind": "input",
+            "value": 1
+          }
+        },
+        {
+          "await": "output"
+        },
+        {
+          "send": {
+            "kind": "close"
+          }
+        },
+        {
+          "release": true
+        }
+      ],
+      "expected": {
+        "outputs": [
+          1
+        ],
+        "terminal": {
+          "kind": "complete"
+        }
+      }
+    }
+  ]
+}

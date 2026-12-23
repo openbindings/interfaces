@@ -1,6 +1,6 @@
 # Interfaces Conformance Corpus
 
-Portable test fixtures for the **published contracts' and profiles'** portable, offline-decidable rules. The corpus currently covers kind descriptions, operation-invoker binding resolution, source-puller reports, context challenges, and schema-comparison semantics.
+Portable test fixtures for the **published contracts' and profiles'** portable, offline-decidable rules. The corpus currently covers kind descriptions, operation-invoker binding resolution, the invokers' message exchange, source-puller reports, context challenges, and schema-comparison semantics.
 
 The corpus is reference material. Interface examples illustrate published value
 shapes and capability meanings, not required internal implementations or recovery
@@ -16,7 +16,7 @@ Passing examples is not proof of a producer's behavioral claims.
 | source-puller: additions, report shapes (added entries and what they use, reuse, existing-entry status and change class, omissions), permitted variation and the complete-pull condition | **Shape examples** (`pull-report/`); no prescribed SDK checker or recovery policy. |
 | context document: the challenge shape (`message` and `schema`, nothing else), valid and invalid challenges | **Shape examples** (`context/`); the adopting contracts' copies of the challenge schema and of the context object are checked against `context/challenge.schema.json` and `context/context.schema.json`. |
 | schema-comparison profile: normalization, the profile boundary (fail-closed keywords, annotations, boolean forms), directional subsumption, suppression, exact values | Legacy cases plus the required JSON-text exact-value pack in `comparison/`. Whole-profile implementation qualification requires both packs against the identified implementation revision. |
-| operation-invoker / binding-invoker: frame message shapes and exchange meanings | Schema controls here; buffer, cancellation-race and malformed-input policies are tested by implementations. |
+| operation-invoker / binding-invoker: frame message shapes and exchange meanings | **One file per rule** (`exchange/`), plus schema controls here. Implementations test their own buffers, limits, timing, cancellation races and choice of code for a malformed frame. |
 | delegate-manager: role-scoped by-value admission and management transcript | **Initial fixture definitions** (`delegate-manager/`); artifact checks validate structure, not a runtime implementation. |
 | Other contracts (binding-invoker resolution, document-store, ...) | Not yet fixtured; candidates as offline-decidable rules are identified. |
 
@@ -98,6 +98,45 @@ Field semantics:
 ### Determinism claim
 
 Resolution is deterministic without imposing a preference policy: explicit caller choice wins, a sole candidate is inferable, and ambiguity is refused. Every fixture therefore has exactly one correct outcome.
+
+## Message exchange (`exchange/`)
+
+Covers the messages that `invokeBinding` and `invokeOperation` exchange: the [frame exchange](../binding-invoker/#frame-exchange), [cancelling](../binding-invoker/#cancelling) and, for `invokeOperation`, [which binding was selected](../operation-invoker/#which-binding-was-selected). Each case gives the messages one side sends, and the messages or the final outcome that follow. No case depends on a programming language or on how the messages travel.
+
+One file per rule, validated by [`exchange/fixture.schema.json`](exchange/fixture.schema.json), which describes every step. A file has one complete, valid `document` that all its cases send as `interface`.
+
+- `role` names the side under test. In a `service` case the invoker under test answers the messages. In a `caller` case the code under test sends the request and reads the answers, and the harness plays the service.
+- `interface: operation-invoker` marks a case for `invokeOperation` only. Every other case applies to both interfaces.
+- `steps` run in order. The harness does not wait for an answer except at `await`.
+- `expected` gives every output value in order and the one terminal frame. An `error` terminal without its `error` member accepts any error.
+
+### What a harness supplies
+
+1. A way to carry whole messages both ways, with the answers still open after the caller's messages end.
+2. The ends that the carrying kind has: `finished` shows that the caller finished, `lost` shows that it was lost, `unmarked` shows neither. Skip an end that the kind cannot produce.
+3. For `cancel`, the carrying kind's own way to cancel. Skip the case if no answer can be delivered after it.
+4. For `invokeOperation`, `binding` on the first `answer` the harness sends. The cases leave it out.
+5. The illustrative kind `example.exchange@1`. Its source has no data. A binding's data names what it does:
+
+| Data | What the binding does |
+|---|---|
+| `echo` | Sends back each input value, then completes when input is complete. |
+| `count` | Waits until input is complete, sends the number of values, completes. |
+| `done` | Completes. Takes no input. |
+| `announce` | Stops accepting input, sends `"ready"`, completes. |
+| `take-one` | Takes one value, stops accepting input, sends the value back, waits for `release`, completes. |
+| `fail-after-one` | Sends `1`, then fails with `example.exchange.failed` and data `null`. |
+| `fail-without-data` | Fails with `example.exchange.failed` and no data. |
+| `refuse` | Fails with `ERR_REFUSED` and data `{"reason":"quota"}`. |
+| `guarded` | Without the context `{"accessToken":"granted"}`, answers the challenge written in `context.json`. With it, acts as `echo`. |
+
+### Comparing answers
+
+- Compare numbers by exact decimal value and strings by code unit. `outputsText` gives values as JSON text, so that a parser cannot round them before the comparison.
+- `input_closed` may come anywhere before the terminal frame, or not at all. It never fails a case.
+- For `invokeOperation`, the first frame answered carries `binding`, and no other frame does. `expected.binding` gives the key when the case did not open with it. `null` means that no frame may carry one.
+
+Every case has one correct outcome.
 
 ## Pull reports (`pull-report/`)
 

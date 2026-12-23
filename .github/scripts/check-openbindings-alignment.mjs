@@ -155,7 +155,7 @@ for (const addressedByOperation of [false, true]) {
 }
 
 // The exchange corpus sends and expects the contracts' own frames. Only the
-// file about values that cannot be read may hold a frame outside the schemas.
+// file about values that cannot be read may hold a text that is not a frame.
 {
   let frames = 0;
   for (const file of readdirSync(resolve(root, 'conformance/exchange'))) {
@@ -167,14 +167,18 @@ for (const addressedByOperation of [false, true]) {
       const output = compile(contract, contract.schemas[`${prefix}OutputFrame`]);
       for (const test of tests) {
         if (test.interface && contract !== operationInvoker) continue;
+        const written = (text) => {
+          try { return [JSON.parse(text)]; } catch { assert.equal(cluster, 'unreadable-value', `${file}: ${test.description}: not JSON`); return []; }
+        };
         const sent = test.steps.flatMap((step) => step.open
           ? [{ kind: 'open', input: { interface: document, ...step.open } }]
-          : step.send ? [step.send] : []);
-        const answered = test.steps.flatMap((step) => step.answer ?? []);
-        const outcome = test.expected.terminal;
+          : step.sendText ? written(step.sendText) : step.send ?? []);
+        const answered = test.steps.flatMap((step) => step.answerText ? written(step.answerText) : step.answer ?? []);
+        const outcome = structuredClone(test.expected.terminal);
+        if (outcome?.error) delete outcome.error.withoutData;
         if (outcome && (outcome.kind !== 'error' || outcome.error)) answered.push(outcome);
         const invalid = [...sent.filter((frame) => !input(frame)), ...answered.filter((frame) => !output(frame))];
-        assert(cluster === 'unreadable-value' || invalid.length === 0, `${file}: ${test.description}: ${JSON.stringify(invalid)}`);
+        assert(invalid.length === 0, `${file}: ${test.description}: ${JSON.stringify(invalid)}`);
         frames += sent.length + answered.length;
       }
     }

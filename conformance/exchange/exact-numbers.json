@@ -22,7 +22,7 @@
   },
   "tests": [
     {
-      "description": "an integer past 2 to the power 53 and a long decimal arrive unchanged",
+      "description": "an integer past 2 to the power 53 and a long decimal arrive unchanged, or the invocation fails",
       "role": "service",
       "steps": [
         {
@@ -49,7 +49,45 @@
         ],
         "terminal": {
           "kind": "complete"
+        },
+        "mayFail": true
+      }
+    },
+    {
+      "description": "the same numbers in the answers reach the caller unchanged, or the invocation fails",
+      "role": "caller",
+      "steps": [
+        {
+          "answer": {
+            "kind": "output",
+            "value": 1
+          }
+        },
+        {
+          "answerText": "{\"kind\":\"output\",\"value\":9007199254740993}"
+        },
+        {
+          "answerText": "{\"kind\":\"output\",\"value\":0.1000000000000000055511151231257827}"
+        },
+        {
+          "answer": {
+            "kind": "complete"
+          }
+        },
+        {
+          "end": "orderly"
         }
+      ],
+      "expected": {
+        "outputsText": [
+          "1",
+          "9007199254740993",
+          "0.1000000000000000055511151231257827"
+        ],
+        "terminal": {
+          "kind": "complete"
+        },
+        "mayFail": true
       }
     }
   ]

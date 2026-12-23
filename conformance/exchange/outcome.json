@@ -87,7 +87,8 @@
         "terminal": {
           "kind": "error",
           "error": {
-            "code": "example.exchange.failed"
+            "code": "example.exchange.failed",
+            "withoutData": true
           }
         }
       }

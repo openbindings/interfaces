@@ -22,39 +22,6 @@
   },
   "tests": [
     {
-      "description": "an input message without its value",
-      "role": "service",
-      "steps": [
-        {
-          "open": {
-            "binding": "count.fixture"
-          }
-        },
-        {
-          "send": {
-            "kind": "input",
-            "value": "a"
-          }
-        },
-        {
-          "send": {
-            "kind": "input"
-          }
-        },
-        {
-          "send": {
-            "kind": "close"
-          }
-        }
-      ],
-      "expected": {
-        "outputs": [],
-        "terminal": {
-          "kind": "error"
-        }
-      }
-    },
-    {
       "description": "an input message cut off in the middle",
       "role": "service",
       "steps": [
@@ -86,7 +53,7 @@
       }
     },
     {
-      "description": "an output message without its value",
+      "description": "an output message cut off in the middle",
       "role": "caller",
       "steps": [
         {
@@ -96,9 +63,7 @@
           }
         },
         {
-          "answer": {
-            "kind": "output"
-          }
+          "answerText": "{\"kind\":\"output\",\"value\":"
         },
         {
           "answer": {

@@ -112,31 +112,42 @@ One file per rule, validated by [`exchange/fixture.schema.json`](exchange/fixtur
 
 ### What a harness supplies
 
-1. A way to carry whole messages both ways, with the answers still open after the caller's messages end.
-2. The ends that the carrying kind has: `finished` shows that the caller finished, `lost` shows that it was lost, `unmarked` shows neither. Skip an end that the kind cannot produce.
+1. A way to carry whole messages both ways. The answers stay open after the caller's messages end. Read answers while sending: an invoker may stop taking input until its outputs are read.
+2. The ends that the carrying kind has. In a `service` case, `finished` shows that the caller finished, `lost` shows that it was lost, and `unmarked` shows neither. In a `caller` case, the exchange ends normally at `orderly` and breaks at `lost`. Skip an end that the kind cannot produce, and an end after which the invoker can no longer deliver an answer.
 3. For `cancel`, the carrying kind's own way to cancel. Skip the case if no answer can be delivered after it.
-4. For `invokeOperation`, `binding` on the first `answer` the harness sends. The cases leave it out.
-5. The illustrative kind `example.exchange@1`. Its source has no data. A binding's data names what it does:
+4. After the last step of a `service` case, the caller's messages stay open until the terminal frame arrives, unless a step ended them. A message that can no longer be sent because the invocation is over does not fail the case.
+5. In a `caller` case, the code under test invokes the file's one binding and sends no input values. The harness plays the service and ignores the messages it receives. For `invokeOperation`, it adds `binding` to its first `answer`, which the cases leave out.
+6. No stored context, and no way to ask a person for any. An operation invoker may otherwise resolve a challenge itself.
+7. The illustrative kind `example.exchange@1`. Its source has no data. A binding's data names what it does:
 
 | Data | What the binding does |
 |---|---|
 | `echo` | Sends back each input value, then completes when input is complete. |
 | `count` | Waits until input is complete, sends the number of values, completes. |
 | `done` | Completes. Takes no input. |
+| `pause` | Waits for `release`, completes. Takes no input, and never says that it stopped accepting it. |
 | `announce` | Stops accepting input, sends `"ready"`, completes. |
 | `take-one` | Takes one value, stops accepting input, sends the value back, waits for `release`, completes. |
 | `fail-after-one` | Sends `1`, then fails with `example.exchange.failed` and data `null`. |
 | `fail-without-data` | Fails with `example.exchange.failed` and no data. |
 | `refuse` | Fails with `ERR_REFUSED` and data `{"reason":"quota"}`. |
-| `guarded` | Without the context `{"accessToken":"granted"}`, answers the challenge written in `context.json`. With it, acts as `echo`. |
+| `guarded` | Without the context `{"accessToken":"granted"}`, answers the challenge written in `context.json`. With it, acts as `echo`. A preflight answers the same challenge, or `null` with that context. |
+
+The kind also records whether a binding ran, because a preflight must not run it. Every binding except `guarded` answers `null` to a preflight.
 
 ### Comparing answers
 
 - Compare numbers by exact decimal value and strings by code unit. `outputsText` gives values as JSON text, so that a parser cannot round them before the comparison.
+- Compare an expected `error` by its `code`, and by its `data` when the case gives it. `withoutData` means that the error must have no `data` member. Any other `data` does not fail a case.
 - `input_closed` may come anywhere before the terminal frame, or not at all. It never fails a case.
 - For `invokeOperation`, the first frame answered carries `binding`, and no other frame does. `expected.binding` gives the key when the case did not open with it. `null` means that no frame may carry one.
 
-Every case has one correct outcome.
+The interfaces allow a second outcome in two places, and the cases accept it:
+
+- `mayFail` means that the invocation may instead end in any error, after none, some or all of the expected outputs, in order from the first. An invoker that cannot carry a number exactly does this.
+- Where a preflight case expects a challenge, `null` is also correct.
+
+Every other case has one correct outcome.
 
 ## Pull reports (`pull-report/`)
 

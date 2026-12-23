@@ -237,6 +237,20 @@
                   "type": "object",
                   "additionalProperties": false,
                   "properties": {
+                    "answerText": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "answerText"
+                  ],
+                  "description": "As the service, send exactly this text as one message. It is never the first answer."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
                     "end": {
                       "enum": [
                         "finished",
@@ -302,11 +316,22 @@
                                 "type": "string",
                                 "minLength": 1
                               },
-                              "data": true
+                              "data": true,
+                              "withoutData": {
+                                "const": true,
+                                "description": "The error must have no data member."
+                              }
                             },
                             "required": [
                               "code"
-                            ]
+                            ],
+                            "not": {
+                              "required": [
+                                "data",
+                                "withoutData"
+                              ]
+                            },
+                            "description": "Compare code, and data when it is given here. Other data on the error does not fail the case."
                           }
                         },
                         "required": [
@@ -314,6 +339,10 @@
                         ]
                       }
                     ]
+                  },
+                  "mayFail": {
+                    "const": true,
+                    "description": "The invocation may instead end in any error, after none, some or all of these outputs, in order from the first."
                   },
                   "binding": {
                     "type": [
@@ -347,7 +376,8 @@
                     "type": [
                       "object",
                       "null"
-                    ]
+                    ],
+                    "description": "The challenge the binding reports. null is also correct in its place, because null is always conformant."
                   },
                   "binding": {
                     "type": "string",

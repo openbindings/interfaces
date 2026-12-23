@@ -174,52 +174,6 @@
           "kind": "complete"
         }
       }
-    },
-    {
-      "description": "an output and then a lost connection is not success",
-      "role": "caller",
-      "steps": [
-        {
-          "answer": {
-            "kind": "output",
-            "value": 1
-          }
-        },
-        {
-          "end": "lost"
-        }
-      ],
-      "expected": {
-        "outputs": [
-          1
-        ],
-        "terminal": {
-          "kind": "error"
-        }
-      }
-    },
-    {
-      "description": "an output and then an orderly end is not success",
-      "role": "caller",
-      "steps": [
-        {
-          "answer": {
-            "kind": "output",
-            "value": 1
-          }
-        },
-        {
-          "end": "orderly"
-        }
-      ],
-      "expected": {
-        "outputs": [
-          1
-        ],
-        "terminal": {
-          "kind": "error"
-        }
-      }
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "cluster": "preflight",
-  "description": "Report context requirements identifiable for a possible invocation, as ContextChallenge, or null for no prediction. Preflight does not perform the requested operation. The operation invoker names the selected binding beside the binding's answer.",
+  "description": "Report context requirements identifiable for a possible invocation, as ContextChallenge, or null for no prediction. It is advisory: null is always conformant. Preflight does not perform the requested operation. The operation invoker names the selected binding beside the binding's answer.",
   "document": {
     "openbindings": "0.2.0",
     "name": "Exchange fixture",
@@ -28,7 +28,7 @@
   },
   "tests": [
     {
-      "description": "the binding's challenge is reported unchanged and the operation is not run",
+      "description": "a challenge, when one is reported, is the binding's own, and the operation is not run",
       "role": "service",
       "steps": [
         {
@@ -58,7 +58,7 @@
       }
     },
     {
-      "description": "no prediction is null, not a failure",
+      "description": "a binding that needs no context has none predicted, and that is not a failure",
       "role": "service",
       "steps": [
         {

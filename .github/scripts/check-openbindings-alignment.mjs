@@ -560,10 +560,10 @@ function checkAttribution(document, source, additions, report, label) {
 }
 // Under a key prefix, every key the pull adds begins with it; the references
 // to added keys resolve through checkUses, so they spell the prefixed keys. A
-// result exists only for a prefix that is itself a name (OBI-04).
+// result exists only for a nonempty prefix (OBI-04).
 function checkPrefixed(additions, prefix, label) {
   if (prefix === undefined) return;
-  assert(/^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(prefix), `${label}: keyPrefix ${prefix} is a name`);
+  assert(prefix !== '', `${label}: keyPrefix is not empty`);
   for (const map of MAPS) {
     for (const key of Object.keys(additions[map] ?? {})) assert(key.startsWith(prefix), `${label}: added ${map} key ${key} begins with ${prefix}`);
   }
@@ -612,8 +612,7 @@ accepts(pullInput, { interface: minimal, source: 'api', context: {} });
 accepts(pullInput, { interface: minimal, source: 'api', context: { token: 'placeholder' } });
 accepts(pullInput, { interface: minimal, source: 'api', keyPrefix: 'billing_' });
 accepts(pullInput, { interface: minimal, source: 'api', context: {}, keyPrefix: 'billing_' });
-// A prefix that cannot begin a valid key fails the call at run time, as a
-// source key that names no sources entry does; its shape is still a string.
+// A key is any nonempty string (OBI-04), so none of these characters is special.
 for (const keyPrefix of ['billing/', '-billing', 'billing ']) accepts(pullInput, { interface: minimal, source: 'api', keyPrefix });
 for (const request of [
   { source: 'api' },

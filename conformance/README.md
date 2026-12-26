@@ -171,7 +171,7 @@ operation (added, or existing when `reused`), `uses` labels and existing-entry
 keys name real entries, and every same-document schema reference in an added
 operation or a proposal, followed through the additions, resolves within the
 input document or the additions. Under a key prefix it also checks that the
-prefix is a name and that every added key begins with it. It does not emulate a
+prefix is not empty and that every added key begins with it. It does not emulate a
 pull provider or require a consumer to reject any schema failure.
 
 Each schema-valid example also carries `completePull`: whether the report

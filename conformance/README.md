@@ -159,9 +159,9 @@ data needs, a binding that reuses an existing operation, lossy additions, each
 existing-entry status (`current`, `stale`, `unmatched`, `unassessed`) for
 bindings, schemas and the source entry, the change class on stale entries, each
 omission status including a conflict, a non-exhaustive read, a pull under a key
-prefix, additional report members and malformed shapes. The fixture kind,
-`example.report@1`, is illustrative: its labels and data are not the semantics
-of any real protocol.
+prefix, keys that hold slashes and tildes, additional report members and
+malformed shapes. The fixture kind, `example.report@1`, is illustrative: its
+labels and data are not the semantics of any real protocol.
 
 The repository evaluates the report and additions schemas. It also inserts each
 case's additions into its input document and checks the result: added keys are

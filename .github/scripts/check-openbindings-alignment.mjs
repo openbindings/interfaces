@@ -475,6 +475,13 @@ function checkUses(document, additions, operation, uses, label) {
     }
   }
 }
+// A location in the input document is a JSON Pointer without its first slash.
+// item and uses are no locations: they carry a key as it is.
+function location(text, label) {
+  assert(!/~(?![01])/.test(text), `${label}: ${text} escapes only a tilde or a slash`);
+  return text.split('/').map(token => token.replaceAll('~1', '/').replaceAll('~0', '~'));
+}
+const operationLocation = (key) => `operations/${key.replaceAll('~', '~0').replaceAll('/', '~1')}`;
 // Report keys point where the interface says they do.
 function checkAttribution(document, source, additions, report, label) {
   const attributed = new Set();
@@ -506,7 +513,8 @@ function checkAttribution(document, source, additions, report, label) {
       if (entry.proposal) checkUses(document, additions, { input: entry.proposal.input, output: entry.proposal.output }, entry.proposal.uses, `${label}: ${key}`);
       // references names what the binding's data refers to in the input document.
       for (const reference of entry.references ?? []) {
-        const [map, name, part] = reference.split('/');
+        const [map, name, part, ...rest] = location(reference, label);
+        assert.equal(rest.length, 0, `${label}: ${reference} names an entry, an input or an output`);
         if (map === 'schemas') assert(has(document.schemas, name) && part === undefined, `${label}: ${key} refers to a schema of the input document`);
         else assert(map === 'operations' && has(document.operations, name) && (part === 'input' || part === 'output'), `${label}: ${key} refers to an operation's input or output`);
       }
@@ -523,15 +531,16 @@ function checkAttribution(document, source, additions, report, label) {
   for (const entry of report.omitted ?? []) {
     if (entry.status !== 'conflict') {
       // Any other status names only operations, by their own keys.
-      for (const label of [...(Object.hasOwn(entry, 'existing') ? [entry.existing] : []), ...(entry.alsoIdentifies ?? [])]) {
-        assert(label.startsWith('operations/') && has(document.operations, label.slice('operations/'.length)), `${label}: names an operation of the input document`);
+      for (const named of [...(Object.hasOwn(entry, 'existing') ? [entry.existing] : []), ...(entry.alsoIdentifies ?? [])]) {
+        const [map, key, ...rest] = location(named, label);
+        assert(map === 'operations' && has(document.operations, key) && rest.length === 0, `${label}: ${named} names an operation of the input document`);
       }
       continue;
     }
     // existing is <map>/<key>, or, for a conflict over an identifier,
     // operations/<key>/input or operations/<key>/output.
-    const parts = entry.existing.split('/');
-    const map = parts[0], key = parts.length === 3 ? parts[1] : parts.slice(1).join('/');
+    const parts = location(entry.existing, label), [map, key] = parts;
+    assert(parts.length === 2 || parts.length === 3, `${label}: existing ${entry.existing} names an entry, an input or an output`);
     assert(map === 'operations' || map === 'schemas', `${label}: existing ${entry.existing} labels an operation or a schema`);
     if (parts.length === 3) {
       assert(map === 'operations' && Object.hasOwn(entry, 'identifier') && (parts[2] === 'input' || parts[2] === 'output'), `${label}: existing ${entry.existing} labels an operation's input or output only for an identifier`);
@@ -553,7 +562,7 @@ function checkAttribution(document, source, additions, report, label) {
         if (found !== undefined && !identified.includes(found)) identified.push(found);
       }
       assert.equal(key, identified[0], `${label}: existing is the first operation ${entry.item} identifies`);
-      if (identified.length > 1) assert.deepEqual(entry.alsoIdentifies, identified.slice(1).map(name => `operations/${name}`), `${label}: alsoIdentifies lists the rest`);
+      if (identified.length > 1) assert.deepEqual(entry.alsoIdentifies, identified.slice(1).map(operationLocation), `${label}: alsoIdentifies lists the rest`);
       else assert(!Object.hasOwn(entry, 'alsoIdentifies'), `${label}: alsoIdentifies is only for several operations`);
     }
   }

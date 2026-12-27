@@ -56,8 +56,8 @@ kind whose pull does so says so in the [kind descriptor's](../kind-descriptor/)
 `keyPrefix`, when present, is a prefix the puller puts before every key the
 pull adds, so that two sources offering the same names can both be pulled
 into one document: under `"keyPrefix": "billing_"`, an offered `listItems`
-arrives as `billing_listItems`. [Key prefix](#key-prefix) gives the rule. A
-prefix that cannot begin a valid key, such as `"billing/"`, fails the call.
+arrives as `billing_listItems`. [Key prefix](#key-prefix) gives the rule. An
+empty prefix fails the call.
 
 ## What the puller reads
 
@@ -158,9 +158,9 @@ to choose a name or a shape, and how a caller keeps a source's prefix between
 pulls is the caller's own. A caller that pulls the same source again passes the
 same prefix, so the entries it added are judged under the same keys.
 
-A key is a name under the OpenBindings name grammar (OBI-04), and a prefixed
-key is one exactly when the prefix is itself a name. A prefix that is not, such
-as `"billing/"` or `"-billing"`, cannot begin a valid key and fails the call.
+A key is any nonempty string (OBI-04), so a prefix is one too, such as
+`"billing."` or `"billing/"`. No character in it separates anything. An empty
+prefix fails the call. To add no prefix, leave the member out.
 
 ## Report
 

@@ -1,6 +1,6 @@
 # Interfaces Conformance Corpus
 
-Portable test fixtures for the **published contracts' and profiles'** portable, offline-decidable rules. The corpus currently covers kind descriptions, operation-invoker binding resolution, source-puller reports, context challenges, and schema-comparison semantics.
+Portable test fixtures for the **published contracts' and profiles'** portable, offline-decidable rules. The corpus currently covers kind descriptions, operation-invoker binding resolution, the invokers' message exchange, source-puller reports, context challenges, and schema-comparison semantics.
 
 The corpus is reference material. Interface examples illustrate published value
 shapes and capability meanings, not required internal implementations or recovery
@@ -16,7 +16,7 @@ Passing examples is not proof of a producer's behavioral claims.
 | source-puller: additions, report shapes (added entries and what they use, reuse, existing-entry status and change class, omissions), permitted variation and the complete-pull condition | **Shape examples** (`pull-report/`); no prescribed SDK checker or recovery policy. |
 | context document: the challenge shape (`message` and `schema`, nothing else), valid and invalid challenges | **Shape examples** (`context/`); the adopting contracts' copies of the challenge schema and of the context object are checked against `context/challenge.schema.json` and `context/context.schema.json`. |
 | schema-comparison profile: normalization, the profile boundary (fail-closed keywords, annotations, boolean forms), directional subsumption, suppression, exact values | Legacy cases plus the required JSON-text exact-value pack in `comparison/`. Whole-profile implementation qualification requires both packs against the identified implementation revision. |
-| operation-invoker / binding-invoker: frame message shapes and exchange meanings | Schema controls here; buffer, cancellation-race and malformed-input policies are tested by implementations. |
+| operation-invoker / binding-invoker: frame message shapes and exchange meanings | **One file per rule** (`exchange/`), plus schema controls here. Implementations test their own buffers, limits, timing, cancellation races and choice of code for a malformed frame. |
 | delegate-manager: role-scoped by-value admission and management transcript | **Initial fixture definitions** (`delegate-manager/`); artifact checks validate structure, not a runtime implementation. |
 | Other contracts (binding-invoker resolution, document-store, ...) | Not yet fixtured; candidates as offline-decidable rules are identified. |
 
@@ -99,6 +99,56 @@ Field semantics:
 
 Resolution is deterministic without imposing a preference policy: explicit caller choice wins, a sole candidate is inferable, and ambiguity is refused. Every fixture therefore has exactly one correct outcome.
 
+## Message exchange (`exchange/`)
+
+Covers the messages that `invokeBinding` and `invokeOperation` exchange: the [frame exchange](../binding-invoker/#frame-exchange), [cancelling](../binding-invoker/#cancelling) and, for `invokeOperation`, [which binding was selected](../operation-invoker/#which-binding-was-selected). Each case gives the messages one side sends, and the messages or the final outcome that follow. No case depends on a programming language or on how the messages travel.
+
+One file per rule, validated by [`exchange/fixture.schema.json`](exchange/fixture.schema.json), which describes every step. A file has one complete, valid `document` that all its cases send as `interface`.
+
+- `role` names the side under test. In a `service` case the invoker under test answers the messages. In a `caller` case the code under test sends the request and reads the answers, and the harness plays the service.
+- `interface: operation-invoker` marks a case for `invokeOperation` only. Every other case applies to both interfaces.
+- `steps` run in order. The harness does not wait for an answer except at `await`.
+- `expected` gives every output value in order and the one terminal frame. An `error` terminal without its `error` member accepts any error.
+
+### What a harness supplies
+
+1. A way to carry whole messages both ways. The answers stay open after the caller's messages end. Read answers while sending: an invoker may stop taking input until its outputs are read.
+2. The ends that the carrying kind has. In a `service` case, `finished` shows that the caller finished, `lost` shows that it was lost, and `unmarked` shows neither. In a `caller` case, the exchange ends normally at `orderly` and breaks at `lost`. Skip an end that the kind cannot produce, and an end after which the invoker can no longer deliver an answer.
+3. For `cancel`, the carrying kind's own way to cancel. Skip the case if no answer can be delivered after it.
+4. At `release`, let every message already sent reach the invoker first, and only then let the binding continue. Otherwise a value meant to be waiting may arrive after the invocation is over. After the last step of a `service` case, the caller's messages stay open until the terminal frame arrives, unless a step ended them. A message that can no longer be sent because the invocation is over does not fail the case.
+5. In a `caller` case, the code under test invokes the file's one binding and sends no input values. The harness plays the service and ignores the messages it receives. For `invokeOperation`, it adds `binding` to its first `answer`, which the cases leave out.
+6. No stored context, and no way to ask a person for any. An operation invoker may otherwise resolve a challenge itself.
+7. The illustrative kind `example.exchange@1`. Its source has no data. A binding's data names what it does:
+
+| Data | What the binding does |
+|---|---|
+| `echo` | Sends back each input value, then completes when input is complete. |
+| `count` | Waits until input is complete, sends the number of values, completes. |
+| `done` | Completes. Takes no input. |
+| `pause` | Waits for `release`, completes. Takes no input, and never says that it stopped accepting it. |
+| `announce` | Stops accepting input, sends `"ready"`, completes. |
+| `take-one` | Takes one value, stops accepting input, sends the value back, waits for `release`, completes. |
+| `fail-after-one` | Sends `1`, then fails with `example.exchange.failed` and data `null`. |
+| `fail-without-data` | Fails with `example.exchange.failed` and no data. |
+| `refuse` | Fails with `ERR_REFUSED` and data `{"reason":"quota"}`. |
+| `guarded` | Without the context `{"accessToken":"granted"}`, answers the challenge written in `context.json`. With it, acts as `echo`. A preflight answers the same challenge, or `null` with that context. |
+
+The kind also records whether a binding ran, because a preflight must not run it. Every binding except `guarded` answers `null` to a preflight.
+
+### Comparing answers
+
+- Compare numbers by exact decimal value and strings by code unit. `outputsText` gives values as JSON text, so that a parser cannot round them before the comparison.
+- Compare an expected `error` by its `code`, and by its `data` when the case gives it. `withoutData` means that the error must have no `data` member. Any other `data` does not fail a case.
+- `input_closed` may come anywhere before the terminal frame, or not at all. It never fails a case.
+- For `invokeOperation`, the first frame answered carries `binding`, and no other frame does. `expected.binding` gives the key when the case did not open with it. `null` means that no frame may carry one.
+
+The interfaces allow a second outcome in two places, and the cases accept it:
+
+- `mayFail` means that the invocation may instead end in any error, after none, some or all of the expected outputs, in order from the first. An invoker that cannot carry a number exactly does this.
+- Where a preflight case expects a challenge, `null` is also correct.
+
+Every other case has one correct outcome.
+
 ## Pull reports (`pull-report/`)
 
 The `openbindings.source-pull-report-cases@1` examples carry the input
@@ -109,9 +159,9 @@ data needs, a binding that reuses an existing operation, lossy additions, each
 existing-entry status (`current`, `stale`, `unmatched`, `unassessed`) for
 bindings, schemas and the source entry, the change class on stale entries, each
 omission status including a conflict, a non-exhaustive read, a pull under a key
-prefix, additional report members and malformed shapes. The fixture kind,
-`example.report@1`, is illustrative: its labels and data are not the semantics
-of any real protocol.
+prefix, keys that hold slashes and tildes, additional report members and
+malformed shapes. The fixture kind, `example.report@1`, is illustrative: its
+labels and data are not the semantics of any real protocol.
 
 The repository evaluates the report and additions schemas. It also inserts each
 case's additions into its input document and checks the result: added keys are
@@ -121,7 +171,7 @@ operation (added, or existing when `reused`), `uses` labels and existing-entry
 keys name real entries, and every same-document schema reference in an added
 operation or a proposal, followed through the additions, resolves within the
 input document or the additions. Under a key prefix it also checks that the
-prefix is a name and that every added key begins with it. It does not emulate a
+prefix is not empty and that every added key begins with it. It does not emulate a
 pull provider or require a consumer to reject any schema failure.
 
 Each schema-valid example also carries `completePull`: whether the report

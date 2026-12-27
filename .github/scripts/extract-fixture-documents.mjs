@@ -18,6 +18,10 @@ for (const file of readdirSync('conformance/selection')) {
   if (!file.endsWith('.json') || file === 'fixture.schema.json') continue;
   for (const test of read(`conformance/selection/${file}`).tests) save('selection', test.document);
 }
+for (const file of readdirSync('conformance/exchange')) {
+  if (!file.endsWith('.json') || file === 'fixture.schema.json') continue;
+  save('exchange', read(`conformance/exchange/${file}`).document);
+}
 // A pull report case carries the input document and the additions; inserting
 // them gives the pulled document, which is checked too, in root field order.
 const ROOT = ['openbindings', 'name', 'version', 'description', 'schemas', 'operations', 'sources', 'bindings', 'dependencies'];

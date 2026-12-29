@@ -169,7 +169,9 @@ complete unsuccessfully.
   opaque application-authored failure value. `CONTEXT_REQUIRED` uses it for a
   `ContextChallenge` object. For `ERR_REFUSED`, it may carry a reason for
   refusal whose shape and meaning the source's kind defines; it does not repeat
-  document values. Presence is significant: an absent member
+  document values. A message that the document's author wrote for the caller,
+  such as one that an expression raises on purpose, is not a repeated document
+  value; it can contain input values. Presence is significant: an absent member
   means no portable associated value, while `"data": null` is a present JSON
   null. Statuses, headers, trailers, envelopes, raw debugging bytes, exception
   prose, stacks, and implementation evidence do not belong here unless an

@@ -170,7 +170,7 @@ complete unsuccessfully.
   `ContextChallenge` object. For `ERR_REFUSED`, it may carry a reason for
   refusal whose shape and meaning the source's kind defines; it does not repeat
   document values. A message that the document's author wrote for the caller,
-  such as the one an expression raises when it fails, is not a repeated document
+  such as one that an expression raises on purpose, is not a repeated document
   value; it can contain input values. Presence is significant: an absent member
   means no portable associated value, while `"data": null` is a present JSON
   null. Statuses, headers, trailers, envelopes, raw debugging bytes, exception

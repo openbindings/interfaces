@@ -173,11 +173,10 @@ adoption is normal and honest.
 - **Inputs stay strict.** The input schemas of these operation keys remain
   `additionalProperties: false` in every future version. Caller-directed
   narrowing (audience, scopes), if ever published, arrives as a **distinct
-  operation key**, never as a field added to `mint` — an added optional
-  restriction that old providers silently ignore while reporting success
-  would invert the caller's security expectations, and this repository's
-  unversioned operation keys make that inversion undetectable. Strictness
-  makes it structurally impossible instead.
+  operation key**, never as a field added to `mint`. An older
+  provider that ignores an added restriction and reports success would invert
+  the caller's security expectations. A closed schema alone does not prevent
+  that, because a provider may not check its input. A new key does.
 - **Bearer-only, permanently.** `accessToken`'s anti-downgrade rule (a
   token whose acceptance depends on anything beyond bearer presentation
   MUST NOT be returned) means sender-constrained tokens (DPoP- or

@@ -1,5 +1,7 @@
 # Document Store
 
+[Read the 0.1 contract](0.1.json) · [All OpenBindings interfaces](../README.md#interfaces)
+
 A generic store of named JSON documents: `get`, `set`, and `delete` whole JSON objects by opaque key.
 
 "Document" here is used in the **document-database** sense — any JSON object, keyed and stored whole. It is *not* specifically an OpenBindings document (though an OBI, being a JSON object, is a perfectly valid thing to store). The key is an opaque string and the document is any JSON object; the interface prescribes neither a key-derivation scheme nor a schema for the object beyond "it is a JSON object." That is the whole point — it is the minimum surface that lets independent stores of keyed JSON be interchangeable.

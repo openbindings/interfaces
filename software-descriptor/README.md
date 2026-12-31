@@ -1,5 +1,7 @@
 # Software Descriptor
 
+[Read the 0.2 contract](0.2.json) · [All OpenBindings interfaces](../README.md#interfaces)
+
 A generic identity contract any piece of software MAY implement. Defines `describe` for self-identification: name, version, description, homepage, repository, maintainer.
 
 This interface exists so that tooling, registries, and clients have a uniform way to ask "what is this thing?" regardless of what else the software does. Any implementation that corresponds to a domain interface (binding invoker, source puller, anything else) can also correspond to this one to advertise its identity.

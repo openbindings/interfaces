@@ -28,8 +28,9 @@ document plus the source to pull:
 {"openbindings": "0.2.0", "operations": {}, "sources": {"api": {"kind": "example.openapi@1", "data": {"...": "..."}}}}
 ```
 
-The document carries its own name, version, description and specification
-version. `source` is the key of the `sources` entry to pull; a key that names no
+The document carries its own specification version, and its name, version and
+description unless the caller [leaves them out](#what-a-caller-may-leave-out).
+`source` is the key of the `sources` entry to pull; a key that names no
 `sources` entry fails the call.
 
 `context` carries values the source's kind needs to read the source, as the
@@ -73,6 +74,56 @@ Which existing bindings the source accounts for is read from the document:
 those that name the pulled source. What each one binds is read from its data,
 as the kind defines. Only bindings naming the pulled source take part.
 
+## What a caller may leave out
+
+The puller sees everything in `interface`. A caller may send a copy of its
+document without the parts a pull has no use for. It may leave out:
+
+- the document's `name`, `version`, `description` and `dependencies`;
+- a source that is not the pulled one and that no binding names;
+- in the pulled source, everything except `kind` and `data`;
+- in every other source, everything except `kind`;
+- in a binding that names the pulled source, everything except `operation`,
+  `source` and `data`;
+- in every other binding, everything except `operation` and `source`;
+- in an operation, everything except `aliases`, `input` and `output`;
+- members prefixed `x-` in the document and in these entries.
+
+An entry that stays and is given as a native reference (`$ref`) stays as it is
+(OpenBindings §7.6), and so does every target of a native reference
+in the copy. The copy is itself a valid document.
+
+Everything else stays as it is. The pull compares what the source offers with
+the operations and schemas of the document and gives no key that is taken. So
+the keys of all operations, schemas and bindings stay, also of those that have
+nothing to do with the source, and each schema stays whole, with its
+annotations.
+
+The request does not say that something was left out, so a puller never takes a
+missing part for one the author's document does not have. It reports and
+proposes nothing about the parts listed here.
+
+The kind defines how to read references in source and binding data. A target
+present in the copy remains available under those rules, even if it could
+have been left out. If resolving a reference requires an absent part that
+the caller may leave out, the puller cannot resolve it from this copy. In
+that case
+the item
+is `omitted` as `implementation-unsupported`, and an entry already there is
+`unassessed`. Additions and report then hold for the caller's whole document
+too, and the caller inserts the additions there.
+
+Leaving parts out reduces what is sent. It does not make a document safe to
+show. The puller still sees:
+
+- the pulled source's data, with any address or credential in it, the data of
+  its bindings, and the request's `context`;
+- the keys and aliases of all operations, and every `input`, `output` and
+  schema with its descriptions, examples, defaults and `$id` addresses;
+- the key of every binding, and which operation and source it joins;
+- the key and kind of every other source that a binding names;
+- whatever stays because it is a reference or something refers to it.
+
 ## Additions
 
 Unless the pull answers with a challenge, the result is `{additions, report}`. `additions` holds new `operations`,
@@ -80,7 +131,9 @@ Unless the pull answers with a challenge, the result is `{additions, report}`. `
 to the corresponding map of the input document, and every added operation key
 is also new to its operation identifier namespace, which holds operation keys
 and aliases. Every added binding names the pulled source. Inserting the
-additions into the input document gives the pulled document.
+additions into the input document gives the pulled document. A binding whose
+added entry says `reused` is inserted only if the author chose it, also when a
+caller takes the whole result.
 
 A pull adds bindings for what the source offers that no `current`, `stale`
 or `unassessed` binding of that source already binds. It never adds a second
@@ -117,7 +170,9 @@ declares, a `$id` or a plain name (OpenBindings §7.2). An addition may exist on
 proposal, realized by no added binding.
 
 Added bindings claim faithful invocation paths under their source's kind in
-the observed source state. Runtime context, configuration and host
+the observed source state. For a `reused` one, that it does what the author's
+operation says is not part of this claim. The author makes it by inserting the
+binding. Runtime context, configuration and host
 availability are separate concerns.
 
 Operation grouping, naming, aliases, schema projection and reference management
@@ -220,9 +275,11 @@ still applies when that entry is accounted for.
 - `binding` is the key of the added binding.
 - `operation` is the key of the operation the binding realizes: an added
   operation, or an existing one when `reused` is present.
-- `reused`, when present, is `true`: the operation already existed and the
-  puller bound the source to it because the offered input and output equal the
-  existing ones.
+- `reused`, when present, is `true`: `operation` names an operation that the
+  document already has. Its name and schemas agree with what the source offers,
+  which does not show that both do the same. Whoever applies the result
+  inserts such a binding only if the author chose it. That name and schemas
+  agree is no such choice.
 - `uses` names each other addition the binding's data needs, as `<map>/<key>`
   labels: `schemas/ApiError`, `operations/getUser`, `bindings/getUser.api`. Only
   the kind can read binding data, so a need held there is one a reader could
@@ -248,7 +305,7 @@ to report about it, the source entry itself. Exactly one of `binding`,
 
 | Status | Meaning |
 | --- | --- |
-| `current` | The puller would write the entry unchanged. |
+| `current` | The puller would write the entry unchanged. This does not show that the source's descriptions are unchanged. |
 | `stale` | The entry still corresponds to something the source offers, but the puller would write it differently now. The entry carries a `proposal` and a `change`. |
 | `unmatched` | Nothing the puller read and would write corresponds to the entry any more. When `exhaustive` is false, it may correspond to something unread. Optional `reasonCode`, `message` and `details` say why. |
 | `unassessed` | The entry corresponds to something the source offers, but the puller could not judge it, as when it cannot represent that item. `reasonCode` and `message` say why. |
@@ -405,6 +462,11 @@ operation is added, and what its `uses` names. Whatever is inserted brings in
 what it needs in turn: each addition a schema reference reaches and, for an
 added binding, its own operation and `uses`. The caller repeats this until
 nothing new comes in.
+
+An added binding whose entry says `reused` is inserted only if the author chose
+it, also when a caller takes the whole result or another entry's `uses` names
+it. An entry or a proposal that needs a binding the author did not choose is
+left out too, and the caller says so.
 
 Pulling into a document that already names the source reads as a drift report,
 from `existing` and `added`:
@@ -658,7 +720,8 @@ output the kind would no longer declare, the proposal would instead be
 A document whose `repeat` is already realized through another source of the
 same kind, `legacy`, gains a second source `text`. Pulling `text` offers
 `repeat` with the same input and output as the existing operation, so the pull
-binds `text` to it and says so, adding no second operation; `count` is new:
+binds `text` to it and says so, adding no second operation. The author still has
+to choose `repeatText` before it is inserted. `count` is new:
 
 ```json
 {

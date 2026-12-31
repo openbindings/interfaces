@@ -44,13 +44,4 @@ for (const entry of read('conformance/comparison/manifest.json').files) {
   const fixture = read(`conformance/comparison/${entry.path}`);
   for (const side of ['left', 'right']) save(`comparison-${side}`, fixture[side]);
 }
-for (const test of read('conformance/delegate-manager/admission.json').cases) {
-  save('admission-provider', test.interface);
-  for (const role of test.roles) {
-    for (const expected of role.acceptedInterfaces) save('admission-expected', expected);
-  }
-}
-const examples = read('delegate-manager/examples.json');
-save('delegate-expected', examples.expectedInterface);
-save('delegate-provider', examples.providerInterface);
 console.log(`extracted ${count} embedded documents`);

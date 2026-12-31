@@ -17,7 +17,6 @@ Passing examples is not proof of a producer's behavioral claims.
 | context document: the challenge shape (`message` and `schema`, nothing else), valid and invalid challenges | **Shape examples** (`context/`); the adopting contracts' copies of the challenge schema and of the context object are checked against `context/challenge.schema.json` and `context/context.schema.json`. |
 | schema-comparison profile: normalization, the profile boundary (fail-closed keywords, annotations, boolean forms), directional subsumption, suppression, exact values | Legacy cases plus the required JSON-text exact-value pack in `comparison/`. Whole-profile implementation qualification requires both packs against the identified implementation revision. |
 | operation-invoker / binding-invoker: frame message shapes and exchange meanings | **One file per rule** (`exchange/`), plus schema controls here. Implementations test their own buffers, limits, timing, cancellation races and choice of code for a malformed frame. |
-| delegate-manager: role-scoped by-value admission and management transcript | **Initial fixture definitions** (`delegate-manager/`); artifact checks validate structure, not a runtime implementation. |
 | Other contracts (binding-invoker resolution, document-store, ...) | Not yet fixtured; candidates as offline-decidable rules are identified. |
 
 ## Kind descriptions (`kind-descriptor/`)

@@ -1,5 +1,7 @@
 # Token Provider
 
+[Read the 0.1 contract](0.1.json) · [All OpenBindings interfaces](../README.md#interfaces)
+
 Operations that produce, examine, and end short-lived bearer tokens: `mint`
 exchanges a credential for a new short-lived token, `refresh` exchanges a
 refresh token for its successor, `introspect` describes a token, and

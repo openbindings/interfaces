@@ -1,5 +1,7 @@
 # Kind Descriptor
 
+[Read the 0.1 contract](0.1.json) · [All OpenBindings interfaces](../README.md#interfaces)
+
 Describe the kinds an implementation reads: which kinds, for which operations,
 what each kind's source data and binding data look like, and whether a
 proposed source entry works under a kind. The implementation that reads a kind

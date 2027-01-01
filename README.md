@@ -1,14 +1,24 @@
 # OpenBindings Interfaces
 
-The **shared, unbound interfaces** published by the OpenBindings project: reusable OBI contracts that independent tools adopt — by operation-name correspondence — to interoperate.
+Two tools can agree on how to ask for a document without agreeing on where
+to store it. This repository publishes **shared contracts** for that kind of
+interoperability. An implementation can adopt any of them voluntarily.
 
-This repository is **not the specification**. The normative specification and its JSON Schema live in [openbindings/spec](https://github.com/openbindings/spec); the interfaces here are ordinary OpenBindings *documents* authored to that specification. They are:
+## Read a contract
 
-- **Non-normative** — not required by the OpenBindings specification. A tool conforms to OpenBindings without supporting any of them.
-- **Shared contracts** — published so independent implementations can recognize the same capability by a common name.
-- **Unbound** — they define operation contracts (operation shapes), not bindings, so they aren't invoked directly. Each is a **compatibility target**: a service corresponds to one by carrying the contract's operation names on its own, independently bound interface, and a tool checks the two for compatibility. One interface can correspond to several contracts at once.
+1. Open [Document Store](document-store/README.md) and its [0.1 document](document-store/0.1.json).
+2. Find `openbindings.document-store.get`. The caller supplies a key. The
+   operation returns a document or `null` when the key has no entry.
+3. Compare the operation name and schemas with those of the service you want
+   to use. The contract is **unbound**. You need an implementation with a
+   binding to make a call.
 
-The project publishes these under its own `openbindings.*` operation namespace exactly as any third party would publish theirs under its own; the spec privileges none of them.
+Browse [the interface catalog](#interfaces) or see [how the contracts fit
+together](#how-these-interfaces-relate). Each contract is an OpenBindings
+interface document (OBI). Independent tools recognize a capability through
+operation-name correspondence. The [OpenBindings specification](https://github.com/openbindings/spec)
+defines the document model. It gives no special status to the `openbindings.*`
+namespace and requires none of these contracts.
 
 ## Publication boundary
 
@@ -30,7 +40,7 @@ conformant merely because an implementation accepts or repairs it; the handling
 of that value is the implementation's decision.
 
 Before adding a field or semantic promise, identify what a caller needs it to
-understand. SDK convenience, a checker assertion or agreement among our own
+understand. SDK convenience, a checker assertion or agreement among reference
 implementations is insufficient justification. Shared examples demonstrate
 interface shapes and meanings; SDK policy tests belong with the SDK.
 

@@ -1,5 +1,7 @@
 # Operation Invoker
 
+[Read the 0.1 contract](0.1.json) · [All OpenBindings interfaces](../README.md#interfaces)
+
 An operation invoker identifies an operation in a supplied OpenBindings interface document and selects a binding. The caller may also name a binding directly. The invoker then drives [binding invocation](../binding-invoker/).
 
 This is a reusable invocation contract, not a requirement of OpenBindings. Conformance is claimed and versioned independently of OpenBindings conformance and of every kind definition.

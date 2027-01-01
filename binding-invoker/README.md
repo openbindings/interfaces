@@ -1,5 +1,7 @@
 # Binding Invoker
 
+[Read the 0.1 contract](0.1.json) · [All OpenBindings interfaces](../README.md#interfaces)
+
 A binding invoker knows how to invoke bindings whose sources are of specific kinds. Given an OpenBindings interface document, the key of one binding in it, and a way to receive input, it makes the concrete call as the kind of the binding's source defines it and exposes a typed I/O channel for the caller to write inputs and read outputs. A binding's data and its source's data may each be absent or any JSON value; a present null is never converted to absence. No generic location or selector field is required.
 
 The source's kind supplies the meaning, whether written down or defined only
